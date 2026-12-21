@@ -1,4 +1,8 @@
-<?php $errors = session()->getFlashdata('errors') ?? []; ?>
+<?php
+$errors = session()->getFlashdata('errors') ?? [];
+// Gambar batik dari Google Stitch. Cukup ganti di sini kalau gambarnya sudah disimpan sendiri.
+$batik = 'https://lh3.googleusercontent.com/aida/ALJJyrBClQ1DypurMVoLrJoo1bxEcT3JM_N9Wof_hR0Wx5SEW8rSVSiWIp09kUPmSlqskak6zZRV1dUFhjbeBMrGdP32b26yx51NSPxmF0MqkQx8Jv6i2bXqqVyzqIaUpgZTupk32JhHmoHct9EpaFBiVGF6eZzIYqqSF4KlCb4GyA-yEdbvoTr4LfdTxbjJvd_TgWyb4zzTFXIWDSQ5ZNY7yi5f6nc0PMx6mhjgUke0l1DUYHWBVMbuo2lZ294TJuhjxU2H';
+?>
 <!DOCTYPE html>
 <html lang="id">
 
@@ -6,1083 +10,348 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Registrasi Mentor — Sistem Jurnal Magang</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'success-container': '#D9F9DA',
+            'on-success-container': '#00210B',
+            'light-primary': '#003877',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#0B4F9E',
+            'light-secondary-container': '#C6D7FD',
+            'light-on-secondary-container': '#1F304E',
+            'light-surface-container-high': '#E5E8EC',
+            'light-error': '#BA1A1A',
+            warning: '#9A3412',
+            success: '#166534',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#78350F',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-surface': '#F7FAFE',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F1F4F8',
+            'light-surface-container': '#EBEEF2',
+            'light-on-surface': '#181C1F',
+            'light-on-surface-variant': '#424751',
+            'light-outline-variant': '#C2C6D3',
+            'light-inverse-primary': '#ABC7FF',
+          },
+          borderRadius: {
+            sm: '8px',
+            DEFAULT: '12px',
+            md: '12px',
+            lg: '16px',
+            xl: '20px',
+            full: '9999px'
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'page-margin': '32px',
+          },
+          fontFamily: {
+            headline: ['"Mona Sans"', 'sans-serif'],
+            body: ['"Commissioner"', 'sans-serif'],
+            label: ['"Commissioner"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-lg': ['40px', {
+              lineHeight: '44px',
+              letterSpacing: '-0.75px',
+              fontWeight: '700'
+            }],
+            'display-lg-mobile': ['30px', {
+              lineHeight: '36px',
+              letterSpacing: '-0.5px',
+              fontWeight: '700'
+            }],
+            'headline-lg': ['28px', {
+              lineHeight: '34px',
+              letterSpacing: '-0.4px',
+              fontWeight: '700'
+            }],
+            'title-md': ['16px', {
+              lineHeight: '24px',
+              fontWeight: '600'
+            }],
+            'body-lg': ['15px', {
+              lineHeight: '22px',
+              fontWeight: '400'
+            }],
+            'body-md': ['14px', {
+              lineHeight: '20px',
+              fontWeight: '400'
+            }],
+            'label-lg': ['14px', {
+              lineHeight: '20px',
+              letterSpacing: '0.1px',
+              fontWeight: '600'
+            }],
+            'label-sm': ['12px', {
+              lineHeight: '16px',
+              letterSpacing: '0.3px',
+              fontWeight: '600'
+            }],
+          },
+          transitionDuration: {
+            'state-change': '120ms'
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --ink: #003366;
-      --navy: #003366;
-      --navy2: #0056B3;
-      --blue: #007BFF;
-      --sky: #e8f0fe;
-      --mist: #f0f4f8;
-      --line: #e2eaf3;
-      --dim: #4a6fa5;
-      --danger: #ef4444;
-      --green: #10b981;
-      --green-lt: #d1fae5;
-      --amber: #f59e0b;
-      --amber-lt: #fffbeb;
-    }
-
-    html,
-    body {
-      min-height: 100%;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--mist);
-      color: #003366;
-    }
-
-    /* ─── LAYOUT ─── */
-    .shell {
-      display: grid;
-      grid-template-columns: 1fr 520px;
-      min-height: 100vh;
-    }
-
-    @media (max-width: 960px) {
-      .shell {
-        grid-template-columns: 1fr;
-      }
-
-      .panel-left {
-        display: none;
-      }
-    }
-
-    /* ─── LEFT PANEL ─── */
-    .panel-left {
-      position: relative;
-      background: linear-gradient(135deg, #003366 0%, #0056B3 100%);
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 48px 52px;
-    }
-
-    .panel-left::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-      background-size: 28px 28px;
-      pointer-events: none;
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(80px);
-      pointer-events: none;
-    }
-
-    .orb-1 {
-      width: 520px;
-      height: 520px;
-      top: -140px;
-      left: -120px;
-      background: radial-gradient(circle, rgba(0, 123, 255, 0.25), transparent 65%);
-    }
-
-    .orb-2 {
-      width: 360px;
-      height: 360px;
-      bottom: -80px;
-      right: -80px;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.12), transparent 65%);
-    }
-
-    .left-inner {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      justify-content: space-between;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-      margin-bottom: 64px;
-    }
-
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .brand-mark svg {
-      width: 20px;
-      height: 20px;
-      stroke: #fff;
-      fill: none;
-      stroke-width: 2;
-    }
-
-    .brand-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      color: #fff;
-      letter-spacing: -0.3px;
-      display: block;
-      line-height: 1;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      font-weight: 400;
-      color: rgba(255, 255, 255, 0.6);
-      display: block;
-      margin-top: 2px;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #93c5fd;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      margin-bottom: 18px;
-      opacity: 0;
-      animation: rise 0.7s 0.1s forwards;
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #93c5fd;
-      animation: ping 1.6s ease-in-out infinite;
-    }
-
-    @keyframes ping {
-
-      0%,
-      100% {
-        transform: scale(1);
-        opacity: 1
-      }
-
-      50% {
-        transform: scale(.7);
-        opacity: .4
-      }
-    }
-
-    .hero-h1 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 3rem;
-      line-height: 1.1;
-      color: #fff;
-      font-weight: 800;
-      letter-spacing: -1px;
-      margin-bottom: 20px;
-      opacity: 0;
-      animation: rise 0.7s 0.2s forwards;
-    }
-
-    .hero-h1 em {
-      color: #93c5fd;
-      font-style: normal;
-    }
-
-    .hero-p {
-      font-size: 14px;
-      font-weight: 400;
-      color: rgba(255, 255, 255, 0.5);
-      line-height: 1.7;
-      max-width: 380px;
-      opacity: 0;
-      animation: rise 0.7s 0.3s forwards;
-    }
-
-    .privs {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      opacity: 0;
-      animation: rise 0.7s 0.4s forwards;
-    }
-
-    .priv-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      transition: background 0.2s;
-    }
-
-    .priv-item:hover {
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .priv-ic {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .priv-ic svg {
-      width: 15px;
-      height: 15px;
-      stroke: #93c5fd;
-      fill: none;
-      stroke-width: 2;
-    }
-
-    .priv-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.85);
-    }
-
-    .priv-desc {
-      font-size: 12px;
-      font-weight: 400;
-      color: rgba(255, 255, 255, 0.35);
-      margin-top: 2px;
-    }
-
-    .left-foot {
-      opacity: 0;
-      animation: rise 0.7s 0.55s forwards;
-    }
-
-    .info-note-left {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .info-note-left svg {
-      width: 14px;
-      height: 14px;
-      stroke: #93c5fd;
-      fill: none;
-      stroke-width: 2;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    .info-note-left p {
-      font-size: 12px;
-      font-weight: 400;
-      color: rgba(255, 255, 255, 0.45);
-      line-height: 1.55;
-    }
-
-    .info-note-left strong {
-      color: rgba(255, 255, 255, 0.75);
-      font-weight: 600;
-    }
-
-    .copy {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.2);
-      text-align: center;
-    }
-
-    @keyframes rise {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* ─── RIGHT PANEL ─── */
-    .panel-right {
-      background: #fff;
-      border-left: 1px solid var(--line);
-      overflow-y: auto;
-    }
-
-    .form-inner {
-      padding: 48px 44px;
-      min-height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    @media (max-width: 960px) {
-      .form-inner {
-        padding: 40px 24px;
-      }
-    }
-
-    .mobile-brand {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 32px;
-    }
-
-    @media (max-width: 960px) {
-      .mobile-brand {
-        display: flex;
-      }
-    }
-
-    .mobile-brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #003366, #0056B3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mobile-brand-mark svg {
-      width: 18px;
-      height: 18px;
-      stroke: #fff;
-      fill: none;
-      stroke-width: 2;
-    }
-
-    .mobile-brand-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      color: #003366;
-    }
-
-    /* heading */
-    .fh {
-      margin-bottom: 20px;
-    }
-
-    .fh-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--blue);
-      background: var(--sky);
-      border-radius: 999px;
-      padding: 4px 12px;
-      margin-bottom: 14px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .fh-tag svg {
-      width: 10px;
-      height: 10px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2.5;
-    }
-
-    /* H2 dari PHP */
-    .fh h2 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 26px;
-      font-weight: 800;
-      color: #003366;
-      letter-spacing: -0.5px;
-      line-height: 1.15;
-      margin-bottom: 6px;
-    }
-
-    .fh p {
-      font-size: 14px;
-      font-weight: 400;
-      color: #4a6fa5;
-    }
-
-    /* info note */
-    .info-note {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      background: #fffbeb;
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 22px;
-    }
-
-    .info-note svg {
-      width: 15px;
-      height: 15px;
-      stroke: var(--amber);
-      fill: none;
-      stroke-width: 2;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    .info-note p {
-      font-size: 13px;
-      font-weight: 400;
-      color: #92400e;
-      line-height: 1.55;
-    }
-
-    .info-note strong {
-      font-weight: 600;
-    }
-
-    /* section divider */
-    .sec-div {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 20px 0 14px;
-    }
-
-    .sec-div-line {
-      flex: 1;
-      height: 1px;
-      background: var(--line);
-    }
-
-    .sec-div-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
       white-space: nowrap;
+      vertical-align: middle;
     }
 
-    .sec-div-ic {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .sec-div-ic svg {
-      width: 12px;
-      height: 12px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2.2;
-    }
-
-    .sec-div.blue .sec-div-ic {
-      background: var(--sky);
-      color: var(--blue);
-    }
-
-    .sec-div.blue .sec-div-label {
-      color: var(--blue);
-    }
-
-    .sec-div.amber .sec-div-ic {
-      background: var(--amber-lt);
-      color: var(--amber);
-    }
-
-    .sec-div.amber .sec-div-label {
-      color: var(--amber);
-    }
-
-    /* ── FORM FIELDS ── */
-    form label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #7a9bc5;
-      margin-bottom: 7px;
-    }
-
-    form br {
-      display: none;
-    }
-
-    form hr {
-      display: none;
-    }
-
-    .iw {
-      position: relative;
-      margin-bottom: 14px;
-    }
-
-    .iw input {
-      margin-bottom: 0 !important;
-    }
-
-    .iw .ico {
-      position: absolute;
-      left: 13px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #b0bec5;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      z-index: 1;
-    }
-
-    .iw .ico svg {
-      width: 14px;
-      height: 14px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-    }
-
-    .iw.has-toggle input {
-      padding-right: 42px !important;
-    }
-
-    form input[type="text"],
-    form input[type="email"],
-    form input[type="password"] {
-      width: 100%;
-      padding: 11px 14px 11px 40px;
-      border: 1.5px solid var(--line);
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: 'Inter', sans-serif;
-      font-weight: 400;
-      color: #003366;
-      background: #f7fafd;
-      outline: none;
-      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-      margin-bottom: 0;
-    }
-
-    form input[type="text"]:focus,
-    form input[type="email"]:focus,
-    form input[type="password"]:focus {
-      border-color: var(--blue);
-      background: #fff;
-      box-shadow: 0 0 0 3.5px rgba(0, 123, 255, 0.1);
-    }
-
-    form input::placeholder {
-      color: #c0d4e8;
-      font-weight: 400;
-    }
-
-    .pw-btn {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: #b0bec5;
-      display: flex;
-      padding: 0;
-      transition: color 0.2s;
-    }
-
-    .pw-btn:hover {
-      color: var(--blue);
-    }
-
-    .pw-btn svg {
-      width: 15px;
-      height: 15px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-    }
-
-    /* pw strength */
-    .pw-strength {
-      margin: -6px 0 10px;
-    }
-
-    .pw-bars {
-      display: flex;
-      gap: 4px;
-      margin-bottom: 4px;
-    }
-
-    .pw-bar {
-      height: 3px;
-      flex: 1;
-      border-radius: 999px;
-      background: var(--line);
-      transition: background 0.3s;
-    }
-
-    .pw-lbl {
-      font-size: 12px;
-      font-weight: 400;
-      color: #4a6fa5;
-    }
-
-    /* form grid */
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0 12px;
-    }
-
-    @media (max-width: 580px) {
-      .form-grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* submit button */
-    form button[type="submit"] {
-      width: 100%;
-      padding: 13px;
-      margin-top: 20px;
-      background: linear-gradient(135deg, #003366 0%, #0056B3 100%);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0, 51, 102, 0.2);
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-
-    form button[type="submit"]::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, #007BFF 0%, #0056B3 100%);
-      transform: translateX(-101%);
-      transition: transform 0.38s cubic-bezier(.22, .61, .36, 1);
-    }
-
-    form button[type="submit"]:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 24px rgba(0, 123, 255, 0.3);
-    }
-
-    form button[type="submit"]:hover::before {
-      transform: translateX(0);
-    }
-
-    form button[type="submit"] span {
-      position: relative;
-      z-index: 1;
-    }
-
-    form button[type="submit"] svg {
-      position: relative;
-      z-index: 1;
-      width: 16px;
-      height: 16px;
-      stroke: #fff;
-      fill: none;
-      stroke-width: 2.2;
-    }
-
-    /* switch link */
-    .switch-row {
-      text-align: center;
-      font-size: 14px;
-      font-weight: 400;
-      color: #4a6fa5;
-      margin-top: 18px;
-    }
-
-    .switch-row a {
-      color: var(--blue);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .switch-row a:hover {
-      text-decoration: underline;
-    }
-
-    /* ── Pesan validasi ── */
-    .form-alert {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 18px;
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1.5;
-      color: #dc2626;
-    }
-
-    .form-alert svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-      margin-top: 1px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-    }
-
-    form input.is-invalid {
-      border-color: #ef4444 !important;
-      background: #fef2f2 !important;
-    }
-
-    .field-error {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      margin: -8px 0 14px;
-      font-size: 12px;
-      font-weight: 500;
-      color: #dc2626;
+    [hidden] {
+      display: none !important;
     }
   </style>
 </head>
 
-<body>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between relative overflow-hidden bg-light-primary text-light-on-primary">
 
-  <div class="shell">
-
-    <!-- LEFT PANEL -->
-    <div class="panel-left">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="left-inner">
-
-        <div>
-          <a href="#" class="brand">
-            <div class="brand-mark">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-              </svg>
-            </div>
-            <div>
-              <span class="brand-name">Sistem Jurnal Magang</span>
-              <span class="brand-sub">Diskominfo Wonogiri</span>
-            </div>
-          </a>
-          <div class="eyebrow">
-            <div class="pulse-dot"></div> Registrasi Mentor
-          </div>
-          <h1 class="hero-h1">Pantau &amp;<br><em>Bimbing Peserta</em></h1>
-          <p class="hero-p">Daftarkan dirimu sebagai pembimbing magang dan kelola jurnal kegiatan seluruh peserta di unitmu.</p>
-        </div>
-
-        <div class="privs">
-          <div class="priv-item">
-            <div class="priv-ic">
-              <svg viewBox="0 0 24 24">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            </div>
-            <div>
-              <div class="priv-title">Manajemen Peserta Magang</div>
-              <div class="priv-desc">Lihat dan kelola semua peserta di unitmu</div>
-            </div>
-          </div>
-          <div class="priv-item">
-            <div class="priv-ic">
-              <svg viewBox="0 0 24 24">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-              </svg>
-            </div>
-            <div>
-              <div class="priv-title">Pemantauan Jurnal Harian</div>
-              <div class="priv-desc">Monitor jurnal kegiatan peserta secara real-time</div>
-            </div>
-          </div>
-          <div class="priv-item">
-            <div class="priv-ic">
-              <svg viewBox="0 0 24 24">
-                <polyline points="9 11 12 14 22 4" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-              </svg>
-            </div>
-            <div>
-              <div class="priv-title">Validasi Jurnal Magang</div>
-              <div class="priv-desc">Setujui atau berikan catatan pada jurnal peserta</div>
-            </div>
-          </div>
-          <div class="priv-item">
-            <div class="priv-ic">
-              <svg viewBox="0 0 24 24">
-                <line x1="18" y1="20" x2="18" y2="10" />
-                <line x1="12" y1="20" x2="12" y2="4" />
-                <line x1="6" y1="20" x2="6" y2="14" />
-              </svg>
-            </div>
-            <div>
-              <div class="priv-title">Laporan &amp; Statistik</div>
-              <div class="priv-desc">Unduh rekap jurnal per periode magang</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="left-foot">
-          <div class="info-note-left">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <p>Akun mentor memerlukan <strong>verifikasi admin</strong> sebelum dapat digunakan.</p>
-          </div>
-          <p class="copy">© 2026 Dinas Komunikasi dan Informatika Wonogiri</p>
-        </div>
-
-      </div>
+    <!-- Panel batik kiri & kanan (disembunyikan di layar HP) -->
+    <div class="hidden md:block absolute inset-y-0 left-0 w-[24%] min-w-[220px] max-w-[460px] overflow-hidden pointer-events-none" aria-hidden="true">
+      <img src="<?= esc($batik, 'attr') ?>" alt="" class="w-full h-full object-cover object-left">
+      <div class="absolute inset-0 bg-gradient-to-r from-light-primary/15 via-light-primary/40 to-light-primary"></div>
+    </div>
+    <div class="hidden md:block absolute inset-y-0 right-0 w-[24%] min-w-[220px] max-w-[460px] overflow-hidden pointer-events-none" aria-hidden="true">
+      <img src="<?= esc($batik, 'attr') ?>" alt="" class="w-full h-full object-cover object-left -scale-x-100">
+      <div class="absolute inset-0 bg-gradient-to-l from-light-primary/15 via-light-primary/40 to-light-primary"></div>
     </div>
 
-    <!-- RIGHT PANEL -->
-    <div class="panel-right">
-      <div class="form-inner">
-
-        <div class="mobile-brand">
-          <div class="mobile-brand-mark">
-            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-            </svg>
+    <main class="relative z-10 max-w-7xl w-full mx-auto px-gutter-md sm:px-page-margin py-gutter-xl flex-1 flex flex-col items-center justify-center gap-gutter-xl">
+      <div class="max-w-3xl mx-auto text-center flex flex-col items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-sm pl-2 pr-5 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-md mb-gutter-xs">
+          <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
           </div>
-          <span class="mobile-brand-name">Sistem Jurnal Magang</span>
+          <div class="flex flex-col text-left">
+            <span class="font-headline text-label-lg text-light-on-surface leading-tight">Sistem Jurnal Magang</span>
+            <span class="font-body text-label-sm text-light-on-surface-variant leading-tight">Diskominfo Wonogiri</span>
+          </div>
+        </div>
+        <h1 class="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-primary text-balance">
+          Pantau &amp; Bimbing Peserta
+        </h1>
+        <p class="font-body text-body-lg text-light-inverse-primary max-w-2xl text-pretty">
+          Daftarkan dirimu sebagai pembimbing magang dan kelola jurnal kegiatan seluruh peserta di unitmu.
+        </p>
+      </div>
+
+      <section class="w-full max-w-2xl rounded-xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant p-6 sm:p-8 shadow-xl flex flex-col gap-gutter-md">
+        <div class="flex flex-col items-center gap-gutter-xs text-center">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm uppercase tracking-wider">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">work</span>
+            <span>Pembimbing Magang</span>
+          </span>
+          <h2 class="font-headline text-headline-lg text-light-on-surface">Registrasi Mentor</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Daftarkan dirimu sebagai pembimbing resmi di Diskominfo.</p>
         </div>
 
-        <div class="fh">
-          <div class="fh-tag">
-            <svg viewBox="0 0 24 24">
-              <rect x="2" y="7" width="20" height="14" rx="2" />
-              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-            </svg>
-            Pembimbing Magang
-          </div>
-          <!-- JUDUL ASLI DARI PHP — tidak diubah -->
-          <h2>Registrasi Mentor</h2>
-          <p>Daftarkan dirimu sebagai pembimbing resmi di Diskominfo</p>
-        </div>
-
-        <div class="info-note">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-          <p><strong>Perhatian:</strong> Akun mentor memerlukan verifikasi admin. Pastikan NIP dan data pegawai sudah benar.</p>
+        <div class="rounded-lg bg-warning-container text-on-warning-container border border-warning/25 px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-body-lg shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p class="font-body text-label-sm text-pretty"><strong>Perhatian:</strong> Akun mentor memerlukan verifikasi admin sebelum dapat digunakan. Pastikan NIP dan data pegawai sudah benar.</p>
         </div>
 
         <?php if ($errors || session()->getFlashdata('error')): ?>
-          <div class="form-alert" role="alert">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
+          <div role="alert" class="rounded-lg px-gutter-md py-gutter-sm bg-light-error-container text-light-on-error-container font-body text-label-sm flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">info</span>
             <span><?= esc(session()->getFlashdata('error') ?? 'Periksa kembali isian yang ditandai merah di bawah.') ?></span>
           </div>
         <?php endif ?>
 
-
-        <!-- FORM ASLI — tidak ada perubahan pada action/name/method -->
-        <form action="<?= base_url('register/mentor') ?>" method="post">
+        <form id="reg-form" action="<?= base_url('register/mentor') ?>" method="post" class="flex flex-col gap-gutter-md" novalidate>
           <?= csrf_field() ?>
 
-          <!-- Seksi Data Akun -->
-          <div class="sec-div blue">
-            <div class="sec-div-ic"><svg viewBox="0 0 24 24">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg></div>
-            <span class="sec-div-label">Data Akun</span>
-            <div class="sec-div-line"></div>
-          </div>
-
-          <label>Nama Mentor</label><br>
-          <div class="iw">
-            <div class="ico"><svg viewBox="0 0 24 24">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg></div>
-            <input <?= isset($errors['nama']) ? 'class="is-invalid" ' : '' ?>type="text" name="nama" value="<?= esc(old('nama'), 'attr') ?>" placeholder="Nama lengkap sesuai data pegawai" required>
-          </div>
-          <?php if (isset($errors['nama'])): ?><p class="field-error"><?= esc($errors['nama']) ?></p><?php endif ?><br>
-
-          <label>Email</label><br>
-          <div class="iw">
-            <div class="ico"><svg viewBox="0 0 24 24">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                <polyline points="22,6 12,13 2,6" />
-              </svg></div>
-            <input <?= isset($errors['email']) ? 'class="is-invalid" ' : '' ?>type="email" name="email" value="<?= esc(old('email'), 'attr') ?>" placeholder="email@diskominfo.go.id" required>
-          </div>
-          <?php if (isset($errors['email'])): ?><p class="field-error"><?= esc($errors['email']) ?></p><?php endif ?><br>
-
-          <label>Password</label><br>
-          <div class="iw has-toggle">
-            <div class="ico"><svg viewBox="0 0 24 24">
-                <rect x="3" y="11" width="18" height="11" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg></div>
-            <input <?= isset($errors['password']) ? 'class="is-invalid" ' : '' ?>type="password" name="password" id="pw-input" placeholder="Min. 8 karakter" oninput="updateStrength()" required>
-            <button type="button" class="pw-btn" id="pw-toggle-btn" onclick="togglePw()">
-              <svg viewBox="0 0 24 24">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </button>
-          </div>
-          <?php if (isset($errors['password'])): ?><p class="field-error"><?= esc($errors['password']) ?></p><?php endif ?>
-          <div class="pw-strength">
-            <div class="pw-bars">
-              <div class="pw-bar" id="b1"></div>
-              <div class="pw-bar" id="b2"></div>
-              <div class="pw-bar" id="b3"></div>
-              <div class="pw-bar" id="b4"></div>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs pb-gutter-xs border-b border-light-outline-variant">
+              <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">person</span>
+              <span class="font-label text-label-sm uppercase tracking-wider text-light-primary">Data Akun</span>
             </div>
-            <span class="pw-lbl" id="pw-lbl">Minimal 8 karakter</span>
-          </div><br>
-
-          <hr>
-
-          <!-- Seksi Data Pegawai -->
-          <div class="sec-div amber">
-            <div class="sec-div-ic"><svg viewBox="0 0 24 24">
-                <rect x="2" y="7" width="20" height="14" rx="2" />
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-              </svg></div>
-            <span class="sec-div-label">Data Pegawai</span>
-            <div class="sec-div-line"></div>
-          </div>
-
-          <label>NIP</label><br>
-          <div class="iw">
-            <div class="ico"><svg viewBox="0 0 24 24">
-                <rect x="1" y="4" width="22" height="16" rx="2" />
-                <line x1="1" y1="10" x2="23" y2="10" />
-              </svg></div>
-            <input <?= isset($errors['nip']) ? 'class="is-invalid" ' : '' ?>type="text" name="nip" value="<?= esc(old('nip'), 'attr') ?>" placeholder="Nomor Induk Pegawai" required>
-          </div>
-          <?php if (isset($errors['nip'])): ?><p class="field-error"><?= esc($errors['nip']) ?></p><?php endif ?><br>
-
-          <div class="form-grid-2">
-            <div>
-              <label>Jabatan</label><br>
-              <div class="iw">
-                <div class="ico"><svg viewBox="0 0 24 24">
-                    <rect x="2" y="7" width="20" height="14" rx="2" />
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-                  </svg></div>
-                <input <?= isset($errors['jabatan']) ? 'class="is-invalid" ' : '' ?>type="text" name="jabatan" value="<?= esc(old('jabatan'), 'attr') ?>" placeholder="Contoh: Kepala Bidang" required>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="nama" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">Nama Mentor</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-4 pointer-events-none" aria-hidden="true">person</span>
+                  <input id="nama" name="nama" type="text" value="<?= esc(old('nama'), 'attr') ?>" autocomplete="name" placeholder="Nama lengkap sesuai data pegawai" required class="w-full rounded-lg border <?= isset($errors['nama']) ? 'border-light-error' : 'border-light-outline-variant' ?> bg-light-surface-container-low pl-11 pr-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:bg-light-surface-container-lowest focus:ring-2 focus:ring-light-secondary-container">
+                </div>
+                <?php if (isset($errors['nama'])): ?>
+                  <p class="font-body text-label-sm text-light-error"><?= esc($errors['nama']) ?></p>
+                <?php endif ?>
               </div>
-          <?php if (isset($errors['jabatan'])): ?><p class="field-error"><?= esc($errors['jabatan']) ?></p><?php endif ?><br>
-            </div>
-            <div>
-              <label>Bidang</label><br>
-              <div class="iw">
-                <div class="ico"><svg viewBox="0 0 24 24">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                    <polyline points="9 22 9 12 15 12 15 22" />
-                  </svg></div>
-                <input <?= isset($errors['bidang']) ? 'class="is-invalid" ' : '' ?>type="text" name="bidang" value="<?= esc(old('bidang'), 'attr') ?>" placeholder="Contoh: Bidang TI" required>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="email" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">Email</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-4 pointer-events-none" aria-hidden="true">mail</span>
+                  <input id="email" name="email" type="email" value="<?= esc(old('email'), 'attr') ?>" autocomplete="email" placeholder="nama@diskominfo.go.id" required class="w-full rounded-lg border <?= isset($errors['email']) ? 'border-light-error' : 'border-light-outline-variant' ?> bg-light-surface-container-low pl-11 pr-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:bg-light-surface-container-lowest focus:ring-2 focus:ring-light-secondary-container">
+                </div>
+                <?php if (isset($errors['email'])): ?>
+                  <p class="font-body text-label-sm text-light-error"><?= esc($errors['email']) ?></p>
+                <?php endif ?>
               </div>
-          <?php if (isset($errors['bidang'])): ?><p class="field-error"><?= esc($errors['bidang']) ?></p><?php endif ?><br>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="pw-input" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">Password</label>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-4 pointer-events-none" aria-hidden="true">lock</span>
+                <input id="pw-input" name="password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" required class="w-full rounded-lg border <?= isset($errors['password']) ? 'border-light-error' : 'border-light-outline-variant' ?> bg-light-surface-container-low pl-11 pr-12 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:bg-light-surface-container-lowest focus:ring-2 focus:ring-light-secondary-container">
+                <button type="button" id="pw-toggle-btn" aria-label="Tampilkan password" class="absolute right-3 p-1 rounded-full text-light-on-surface-variant hover:bg-light-surface-container flex items-center justify-center">
+                  <span id="pw-icon" class="material-symbols-outlined text-body-lg" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <?php if (isset($errors['password'])): ?>
+                <p class="font-body text-label-sm text-light-error"><?= esc($errors['password']) ?></p>
+              <?php endif ?>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div class="grid grid-cols-4 gap-1.5 flex-1" aria-hidden="true">
+                <span data-strength-bar class="h-1.5 rounded-full bg-light-surface-container-high"></span>
+                <span data-strength-bar class="h-1.5 rounded-full bg-light-surface-container-high"></span>
+                <span data-strength-bar class="h-1.5 rounded-full bg-light-surface-container-high"></span>
+                <span data-strength-bar class="h-1.5 rounded-full bg-light-surface-container-high"></span>
+              </div>
+              <span id="pw-lbl" class="font-label text-label-sm text-light-on-surface-variant">Min. 8 karakter</span>
             </div>
           </div>
 
-          <button type="submit"><span>Daftar sebagai Mentor</span></button>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs pb-gutter-xs border-b border-light-outline-variant">
+              <span class="material-symbols-outlined text-body-lg text-warning" aria-hidden="true">work</span>
+              <span class="font-label text-label-sm uppercase tracking-wider text-warning">Data Pegawai</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="nip" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">NIP</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-4 pointer-events-none" aria-hidden="true">badge</span>
+                  <input id="nip" name="nip" type="text" value="<?= esc(old('nip'), 'attr') ?>" placeholder="Nomor Induk Pegawai" required class="w-full rounded-lg border <?= isset($errors['nip']) ? 'border-light-error' : 'border-light-outline-variant' ?> bg-light-surface-container-low pl-11 pr-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:bg-light-surface-container-lowest focus:ring-2 focus:ring-light-secondary-container">
+                </div>
+                <?php if (isset($errors['nip'])): ?>
+                  <p class="font-body text-label-sm text-light-error"><?= esc($errors['nip']) ?></p>
+                <?php endif ?>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="jabatan" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">Jabatan</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-4 pointer-events-none" aria-hidden="true">business_center</span>
+                  <input id="jabatan" name="jabatan" type="text" value="<?= esc(old('jabatan'), 'attr') ?>" placeholder="Contoh: Kepala Bidang" required class="w-full rounded-lg border <?= isset($errors['jabatan']) ? 'border-light-error' : 'border-light-outline-variant' ?> bg-light-surface-container-low pl-11 pr-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:bg-light-surface-container-lowest focus:ring-2 focus:ring-light-secondary-container">
+                </div>
+                <?php if (isset($errors['jabatan'])): ?>
+                  <p class="font-body text-label-sm text-light-error"><?= esc($errors['jabatan']) ?></p>
+                <?php endif ?>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="bidang" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">Bidang</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-4 pointer-events-none" aria-hidden="true">domain</span>
+                  <input id="bidang" name="bidang" type="text" value="<?= esc(old('bidang'), 'attr') ?>" placeholder="Contoh: Bidang TI" required class="w-full rounded-lg border <?= isset($errors['bidang']) ? 'border-light-error' : 'border-light-outline-variant' ?> bg-light-surface-container-low pl-11 pr-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:bg-light-surface-container-lowest focus:ring-2 focus:ring-light-secondary-container">
+                </div>
+                <?php if (isset($errors['bidang'])): ?>
+                  <p class="font-body text-label-sm text-light-error"><?= esc($errors['bidang']) ?></p>
+                <?php endif ?>
+              </div>
+            </div>
+          </div>
 
+          <div id="form-feedback" role="alert" hidden class="rounded-lg px-gutter-md py-gutter-sm bg-light-error-container text-light-on-error-container font-body text-label-sm flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">info</span>
+            <span id="form-feedback-text"></span>
+          </div>
+
+          <button type="submit" class="w-full rounded-full bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-label-lg py-3.5 px-gutter-lg flex items-center justify-center gap-gutter-sm">
+            <span>Daftar sebagai Mentor</span>
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">person_add</span>
+          </button>
         </form>
-        <!-- akhir form PHP asli -->
 
-        <div class="switch-row">
-          Sudah punya akun? <a href="<?= base_url('login') ?>">Masuk di sini</a>
+        <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+          <a href="<?= base_url('register') ?>" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+            <span>Pilih jenis registrasi</span>
+          </a>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="font-body text-body-md text-light-on-surface-variant">Sudah punya akun?</span>
+            <a href="<?= base_url('login') ?>" class="font-label text-label-lg text-light-primary hover:text-light-primary-container">Masuk di sini</a>
+          </div>
         </div>
+      </section>
+    </main>
 
+    <footer class="relative z-10 w-full border-t border-light-primary-container bg-light-primary/70">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span class="font-body text-label-sm text-light-inverse-primary">© 2026 Dinas Komunikasi dan Informatika Wonogiri</span>
+        <span class="font-body text-label-sm text-light-inverse-primary">Portal Jurnal Digital</span>
       </div>
-    </div>
+    </footer>
 
   </div>
 
   <script>
-    function togglePw() {
-      const inp = document.getElementById('pw-input');
-      const btn = document.getElementById('pw-toggle-btn');
-      const hide = inp.type === 'password';
-      inp.type = hide ? 'text' : 'password';
-      btn.innerHTML = hide ?
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' :
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-    }
+    (function() {
+      const form = document.getElementById('reg-form');
+      const pwInput = document.getElementById('pw-input');
+      const pwToggle = document.getElementById('pw-toggle-btn');
+      const pwIcon = document.getElementById('pw-icon');
+      const bars = document.querySelectorAll('[data-strength-bar]');
+      const pwLabel = document.getElementById('pw-lbl');
+      const feedback = document.getElementById('form-feedback');
+      const feedbackText = document.getElementById('form-feedback-text');
 
-    function updateStrength() {
-      const pw = document.getElementById('pw-input').value;
-      let score = 0;
-      if (pw.length >= 8) score++;
-      if (/[A-Z]/.test(pw)) score++;
-      if (/[0-9]/.test(pw)) score++;
-      if (/[^A-Za-z0-9]/.test(pw)) score++;
-      const color = score <= 1 ? '#ef4444' : score <= 2 ? '#f59e0b' : '#007BFF';
-      for (let i = 1; i <= 4; i++) {
-        document.getElementById('b' + i).style.background = i <= score ? color : 'var(--line)';
-      }
-      const labels = ['Minimal 8 karakter', 'Lemah', 'Cukup', 'Kuat', 'Sangat Kuat'];
-      const colors = ['#4a6fa5', '#ef4444', '#f59e0b', '#007BFF', '#007BFF'];
-      const lbl = document.getElementById('pw-lbl');
-      lbl.textContent = pw === '' ? labels[0] : labels[score];
-      lbl.style.color = pw === '' ? colors[0] : colors[score];
-    }
+      pwToggle.addEventListener('click', function() {
+        const show = pwInput.type === 'password';
+        pwInput.type = show ? 'text' : 'password';
+        pwIcon.textContent = show ? 'visibility_off' : 'visibility';
+        pwToggle.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+      });
+
+      pwInput.addEventListener('input', function() {
+        const val = pwInput.value;
+        const score = [val.length >= 8, /[A-Z]/.test(val), /[0-9]/.test(val), /[^A-Za-z0-9]/.test(val)].filter(Boolean).length;
+        const labels = ['Min. 8 karakter', 'Lemah', 'Cukup', 'Kuat', 'Sangat Kuat'];
+        const colors = ['bg-light-surface-container-high', 'bg-light-error', 'bg-warning', 'bg-light-primary', 'bg-success'];
+        bars.forEach(function(bar, i) {
+          bar.className = 'h-1.5 rounded-full ' + (i < score ? colors[score] : colors[0]);
+        });
+        pwLabel.textContent = val ? labels[Math.max(1, score)] : labels[0];
+      });
+
+      // Cek cepat di browser; data yang lolos dikirim ke backend
+      form.addEventListener('submit', function(e) {
+        const missing = Array.from(form.querySelectorAll('input[required]')).some(function(el) {
+          return !el.value.trim();
+        });
+        let message = '';
+        if (missing) message = 'Lengkapi seluruh data akun dan data pegawai terlebih dahulu.';
+        else if (pwInput.value.length < 8) message = 'Password minimal harus terdiri dari 8 karakter.';
+
+        feedbackText.textContent = message;
+        feedback.hidden = !message;
+        if (message) e.preventDefault();
+      });
+    })();
   </script>
 </body>
 

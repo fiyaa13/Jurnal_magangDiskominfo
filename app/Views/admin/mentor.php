@@ -1,9 +1,15 @@
 <?php
+
 /**
  * Admin — Daftar Mentor (verifikasi, reset password, hapus/tolak)
- * Variabel: $mentor, $menu
+ *
+ * @var array $mentor
+ * @var array $menu
  */
-$menunggu = count(array_filter($mentor, static fn ($m) => (int) $m['is_verified'] === 0));
+$menunggu = count(array_filter($mentor, static fn($m) => (int) $m['is_verified'] === 0));
+$awal     = $menunggu ? 'menunggu' : 'all';
+$tampil   = $menunggu ?: count($mentor);
+$batik  = 'https://lh3.googleusercontent.com/aida/ALJJyrAZ_rR85xlRoR3xYCLP1dViiesQ1Q43f49bwXZOjYkEaRz2ppunjA1bPapbjDnVK7te-E2155Ho-P1qXvz7v-uN-XnbzJ8Dkx-7lzjIoJ4bBl_N_-I2RklYZKVQuP3UM1STcm8aZO4qElPnsLnmlxlpSzrCxrmFKm5uzKAm-wi33skEcyFOugk5rHgI6Q75gfxwB3BSESY6odDiAK2RSfa2SdSCOhi1GRI7VnUFbM2FjmlhBYKVQcHdLDFhI_Rbdog1';
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -12,145 +18,240 @@ $menunggu = count(array_filter($mentor, static fn ($m) => (int) $m['is_verified'
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kelola Mentor — SIAMANG</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?= base_url('css/siamang.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('css/admin.css') ?>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#003877',
+            tint: '#C6D7FD',
+            soft: '#F1F4F8',
+            line: '#C2C6D3',
+            muted: '#424751',
+            ink: '#181C1F'
+          },
+          fontFamily: {
+            headline: ['"Mona Sans"', 'sans-serif'],
+            body: ['Commissioner', 'sans-serif']
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@600;700&amp;family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&amp;display=block" rel="stylesheet">
+  <style>
+    /* untuk pesan dari partials/admin_flash */
+    .flash {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .flash svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .flash-success {
+      background: #D9F9DA;
+      color: #00210B;
+    }
+
+    .flash-error {
+      background: #FFDAD6;
+      color: #93000A;
+    }
+  </style>
 </head>
 
-<body>
+<body class="bg-[#DFE2EF] text-ink font-body antialiased min-h-screen flex flex-col">
 
-  <?= view('partials/topbar', ['pageTitle' => 'Kelola Mentor']) ?>
+  <?= view('partials/admin_header', ['active' => 'mentor', 'stats' => ['tanpa_pembimbing' => $menu['mahasiswa'], 'mentor_menunggu' => $menu['mentor']]]) ?>
 
-  <div class="shell">
-    <?= view('partials/admin_sidebar', ['active' => 'mentor', 'menu' => $menu]) ?>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 flex flex-col gap-6">
 
-    <main class="main">
-      <div class="content">
-
-        <div class="page-head">
-          <div class="page-eyebrow">Admin</div>
-          <h2 class="page-title">Mentor / Pembimbing Lapangan</h2>
-          <p class="page-sub">Mentor yang baru mendaftar baru bisa login setelah kamu setujui.</p>
-        </div>
-
-        <?= view('partials/admin_flash') ?>
-
-        <div class="toolbar">
-          <div class="search">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-            <input type="search" id="search" placeholder="Cari nama, NIP, email, atau bidang..." autocomplete="off" aria-label="Cari mentor">
-          </div>
-          <div class="tabs">
-            <button type="button" class="tab<?= $menunggu ? '' : ' active' ?>" data-filter="all">Semua <span class="n"><?= count($mentor) ?></span></button>
-            <button type="button" class="tab<?= $menunggu ? ' active' : '' ?>" data-filter="menunggu">Menunggu verifikasi <span class="n<?= $menunggu ? ' warn' : '' ?>"><?= $menunggu ?></span></button>
-          </div>
-        </div>
-
-        <div class="list-count" id="list-count"></div>
-
-        <div class="table-wrap">
-          <table class="tbl" data-list="mentor">
-            <thead>
-              <tr>
-                <th>Mentor</th>
-                <th>NIP</th>
-                <th>Jabatan &amp; Bidang</th>
-                <th>Bimbingan</th>
-                <th>Status</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              <?php foreach ($mentor as $m): ?>
-                <?php $aktif = (int) $m['is_verified'] === 1; ?>
-                <tr data-search="<?= esc(mb_strtolower(implode(' ', [$m['name'], $m['nip'], $m['email'], $m['jabatan'], $m['bidang']])), 'attr') ?>"
-                  data-tags="<?= $aktif ? 'aktif' : 'menunggu' ?>"<?= $aktif ? '' : ' class="need-action"' ?>>
-                  <td>
-                    <div class="cell-main" data-text><?= esc($m['name']) ?></div>
-                    <div class="cell-sub"><?= esc($m['email']) ?></div>
-                  </td>
-                  <td class="mono"><span data-text><?= esc($m['nip'] ?? '—') ?></span></td>
-                  <td>
-                    <div><?= esc($m['jabatan'] ?? '—') ?></div>
-                    <div class="cell-sub"><?= esc($m['bidang'] ?? '—') ?></div>
-                  </td>
-                  <td class="mono"><?= (int) $m['jumlah_bimbingan'] ?> mahasiswa</td>
-                  <td>
-                    <?php if ($aktif): ?>
-                      <span class="badge badge-green">Aktif</span>
-                    <?php else: ?>
-                      <span class="badge badge-amber">Menunggu verifikasi</span>
-                      <div class="cell-sub">Daftar <?= esc(date('d/m/Y', strtotime((string) $m['created_at']))) ?></div>
-                    <?php endif; ?>
-                  </td>
-                  <td>
-                    <div class="actions">
-                      <?php if (! $aktif): ?>
-                        <form method="post" action="<?= base_url('admin/mentor/verifikasi/' . (int) $m['id']) ?>">
-                          <?= csrf_field() ?>
-                          <button type="submit" class="btn-sm btn-success">
-                            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg> Setujui
-                          </button>
-                        </form>
-                        <form method="post" action="<?= base_url('admin/akun/hapus/' . (int) $m['id']) ?>"
-                          data-confirm="Tolak dan hapus pendaftaran mentor <?= esc($m['name'], 'attr') ?>?">
-                          <?= csrf_field() ?>
-                          <button type="submit" class="btn-sm btn-danger">
-                            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg> Tolak
-                          </button>
-                        </form>
-                      <?php else: ?>
-                        <form method="post" action="<?= base_url('admin/akun/reset-password/' . (int) $m['id']) ?>"
-                          data-confirm="Reset password <?= esc($m['name'], 'attr') ?>? Password lama tidak bisa dipakai lagi.">
-                          <?= csrf_field() ?>
-                          <button type="submit" class="btn-sm" title="Reset password">
-                            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg> Reset
-                          </button>
-                        </form>
-                        <form method="post" action="<?= base_url('admin/akun/hapus/' . (int) $m['id']) ?>"
-                          data-confirm="Hapus akun mentor <?= esc($m['name'], 'attr') ?>?<?= (int) $m['jumlah_bimbingan'] > 0 ? ' ' . (int) $m['jumlah_bimbingan'] . ' mahasiswa bimbingannya akan menjadi tanpa pembimbing.' : '' ?>">
-                          <?= csrf_field() ?>
-                          <button type="submit" class="btn-sm btn-danger" title="Hapus akun">
-                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg> Hapus
-                          </button>
-                        </form>
-                      <?php endif; ?>
-                    </div>
-                  </td>
-                </tr>
-              <?php endforeach; ?>
-
-              <tr id="no-result" hidden>
-                <td colspan="6">
-                  <div class="empty">
-                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-                    <b>Tidak ada yang cocok</b>
-                    Coba kata kunci atau tab lain.
-                  </div>
-                </td>
-              </tr>
-
-              <?php if (empty($mentor)): ?>
-                <tr>
-                  <td colspan="6">
-                    <div class="empty">
-                      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
-                      <b>Belum ada mentor</b>
-                      Mentor akan muncul di sini setelah mendaftar.
-                    </div>
-                  </td>
-                </tr>
-              <?php endif; ?>
-            </tbody>
-          </table>
-        </div>
-
+    <section class="relative overflow-hidden rounded-2xl bg-primary text-white p-8 flex flex-wrap items-center justify-between gap-4">
+      <img src="<?= esc($batik, 'attr') ?>" alt="" class="absolute inset-y-0 right-0 w-2/3 h-full object-cover object-right opacity-45">
+      <div class="absolute inset-0 bg-gradient-to-r from-primary via-primary/90 to-primary/30"></div>
+      <div class="relative">
+        <div class="text-xs font-semibold uppercase tracking-wider text-blue-200">Admin · Portal Jurnal Magang</div>
+        <h1 class="font-headline text-3xl font-bold">Mentor / Pembimbing Lapangan</h1>
+        <p class="max-w-prose">Mentor yang baru mendaftar baru bisa login setelah kamu setujui.</p>
       </div>
-    </main>
-  </div>
+      <span class="relative inline-flex items-center gap-2 rounded-full bg-tint text-ink px-4 py-2 text-sm font-semibold">
+        <span class="material-symbols-outlined text-base">supervisor_account</span><span id="list-count"><?= $tampil ?> dari <?= count($mentor) ?> mentor</span>
+      </span>
+    </section>
 
-  <script src="<?= base_url('js/admin.js') ?>"></script>
+    <?php foreach (['success' => 'flash-success', 'error' => 'flash-error'] as $key => $kelas): ?>
+      <?php if (session()->getFlashdata($key)): ?>
+        <div role="alert" class="flash <?= $kelas ?>"><?= esc(session()->getFlashdata($key)) ?></div>
+      <?php endif ?>
+    <?php endforeach ?>
+
+    <?php if ($baru = session()->getFlashdata('password_baru')): ?>
+      <div role="alert" class="rounded-xl bg-amber-100 text-amber-900 p-4 text-sm">
+        Password baru untuk <b><?= esc($baru['nama']) ?></b> (<?= esc($baru['email']) ?>):
+        <code class="select-all rounded bg-white px-2 py-1 text-base font-bold"><?= esc($baru['password']) ?></code>
+        <p class="mt-1">Catat sekarang, karena hanya ditampilkan sekali.</p>
+      </div>
+    <?php endif ?>
+
+    <section aria-label="Pencarian dan Filter" class="flex flex-wrap items-center justify-between gap-4">
+      <input id="search" type="search" autocomplete="off" aria-label="Cari mentor" placeholder="Cari nama, NIP, email, atau bidang..."
+        class="flex-1 min-w-64 rounded-full bg-white border border-line px-5 py-2 text-sm">
+      <div class="inline-flex gap-1 rounded-full bg-soft border border-line p-1 text-sm font-semibold">
+        <button type="button" data-filter="all" aria-pressed="<?= $awal === 'all' ? 'true' : 'false' ?>" class="rounded-full px-4 py-1 aria-pressed:bg-primary aria-pressed:text-white">Semua <?= count($mentor) ?></button>
+        <button type="button" data-filter="menunggu" aria-pressed="<?= $awal === 'menunggu' ? 'true' : 'false' ?>" class="rounded-full px-4 py-1 aria-pressed:bg-primary aria-pressed:text-white">Menunggu verifikasi <?= $menunggu ?></button>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-white border border-line shadow-sm overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-soft border-b border-line text-xs uppercase tracking-wider text-muted">
+          <tr>
+            <?php foreach (['Mentor', 'NIP', 'Jabatan & Bidang', 'Bimbingan', 'Status', 'Aksi'] as $judul): ?>
+              <th scope="col" class="px-4 py-4"><?= esc($judul) ?></th>
+            <?php endforeach ?>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          <?php foreach ($mentor as $m): ?>
+            <?php
+            $aktif  = (int) $m['is_verified'] === 1;
+            $jumlah = (int) $m['jumlah_bimbingan'];
+            $cari   = mb_strtolower(implode(' ', [$m['name'], $m['nip'], $m['email'], $m['jabatan'], $m['bidang']]));
+            $pesan  = 'Hapus akun mentor ' . $m['name'] . '?' . ($jumlah > 0 ? " {$jumlah} mahasiswa bimbingannya akan menjadi tanpa pembimbing." : '');
+            ?>
+            <tr data-row data-tag="<?= $aktif ? 'aktif' : 'menunggu' ?>" data-search="<?= esc($cari, 'attr') ?>" class="hover:bg-soft"
+              <?= $awal === 'menunggu' && $aktif ? 'hidden' : '' ?>>
+              <td class="px-4 py-4">
+                <div class="flex items-center gap-3">
+                  <span class="w-10 h-10 shrink-0 rounded-full grid place-items-center font-semibold <?= $aktif ? 'bg-tint' : 'bg-amber-100 text-amber-900' ?>"><?= esc(mb_strtoupper(mb_substr($m['name'], 0, 1))) ?></span>
+                  <div>
+                    <div class="font-headline text-base font-bold"><?= esc($m['name']) ?></div>
+                    <div class="text-muted"><?= esc($m['email']) ?></div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-4 font-mono"><?= esc($m['nip'] ?? '—') ?></td>
+              <td class="px-4 py-4">
+                <div class="font-semibold"><?= esc($m['jabatan'] ?? '—') ?></div>
+                <div class="text-xs text-muted"><?= esc($m['bidang'] ?? '—') ?></div>
+              </td>
+              <td class="px-4 py-4">
+                <span class="whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold <?= $jumlah ? 'bg-tint' : 'bg-soft' ?>"><?= $jumlah ?> mahasiswa</span>
+              </td>
+              <td class="px-4 py-4">
+                <?php if ($aktif): ?>
+                  <span class="rounded-full bg-green-100 text-green-900 px-3 py-1 text-xs font-semibold">Aktif</span>
+                <?php else: ?>
+                  <span class="whitespace-nowrap rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-xs font-semibold">Menunggu verifikasi</span>
+                  <div class="mt-2 text-xs text-muted">Daftar <?= esc(date('d/m/Y', strtotime((string) $m['created_at']))) ?></div>
+                <?php endif ?>
+              </td>
+              <td class="px-4 py-4">
+                <div class="flex gap-2">
+                  <?php if (! $aktif): ?>
+                    <form method="post" action="<?= base_url('admin/mentor/verifikasi/' . (int) $m['id']) ?>">
+                      <?= csrf_field() ?>
+                      <button type="submit" class="inline-flex items-center gap-1 rounded-full bg-green-800 text-white px-3 py-1 font-semibold">
+                        <span class="material-symbols-outlined text-base">check</span>Setujui
+                      </button>
+                    </form>
+                    <form method="post" action="<?= base_url('admin/akun/hapus/' . (int) $m['id']) ?>"
+                      data-confirm="Tolak dan hapus pendaftaran mentor <?= esc($m['name'], 'attr') ?>?">
+                      <?= csrf_field() ?>
+                      <button type="submit" class="inline-flex items-center gap-1 rounded-full border border-line text-red-700 px-3 py-1 font-semibold">
+                        <span class="material-symbols-outlined text-base">close</span>Tolak
+                      </button>
+                    </form>
+                  <?php else: ?>
+                    <form method="post" action="<?= base_url('admin/akun/reset-password/' . (int) $m['id']) ?>"
+                      data-confirm="Reset password <?= esc($m['name'], 'attr') ?>? Password lama tidak bisa dipakai lagi.">
+                      <?= csrf_field() ?>
+                      <button type="submit" class="inline-flex items-center gap-1 rounded-full bg-soft border border-line px-3 py-1 font-semibold">
+                        <span class="material-symbols-outlined text-base">lock_reset</span>Reset
+                      </button>
+                    </form>
+                    <form method="post" action="<?= base_url('admin/akun/hapus/' . (int) $m['id']) ?>"
+                      data-confirm="<?= esc($pesan, 'attr') ?>">
+                      <?= csrf_field() ?>
+                      <button type="submit" class="inline-flex items-center gap-1 rounded-full border border-line text-red-700 px-3 py-1 font-semibold">
+                        <span class="material-symbols-outlined text-base">delete</span>Hapus
+                      </button>
+                    </form>
+                  <?php endif ?>
+                </div>
+              </td>
+            </tr>
+          <?php endforeach ?>
+
+          <tr id="no-result" hidden>
+            <td colspan="6" class="p-8 text-center">Tidak ada yang cocok. Coba kata kunci atau tab lain.</td>
+          </tr>
+          <?php if (empty($mentor)): ?>
+            <tr>
+              <td colspan="6" class="p-8 text-center">Belum ada mentor. Mentor akan muncul di sini setelah mendaftar.</td>
+            </tr>
+          <?php endif ?>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#0B4F9E] bg-primary">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap justify-between gap-2 text-xs text-[#ABC7FF]">
+      <span>© 2026 Dinas Komunikasi dan Informatika Wonogiri</span>
+      <span>Portal Administrator</span>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      const search = document.getElementById('search');
+      const tabs = document.querySelectorAll('[data-filter]');
+      const rows = document.querySelectorAll('[data-row]');
+      let filter = document.querySelector('[data-filter][aria-pressed="true"]').dataset.filter;
+
+      function apply() {
+        const q = search.value.trim().toLowerCase();
+        let n = 0;
+        rows.forEach(function(row) {
+          const show = (filter === 'all' || row.dataset.tag === filter) && row.dataset.search.includes(q);
+          row.hidden = !show;
+          if (show) n++;
+        });
+        document.getElementById('list-count').textContent = n + ' dari ' + rows.length + ' mentor';
+        document.getElementById('no-result').hidden = n > 0 || rows.length === 0;
+      }
+
+      search.addEventListener('input', apply);
+      tabs.forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          filter = tab.dataset.filter;
+          tabs.forEach(function(t) {
+            t.setAttribute('aria-pressed', t === tab);
+          });
+          apply();
+        });
+      });
+
+      document.querySelectorAll('form[data-confirm]').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+          if (!confirm(form.dataset.confirm)) e.preventDefault();
+        });
+      });
+    })();
+  </script>
 </body>
 
 </html>

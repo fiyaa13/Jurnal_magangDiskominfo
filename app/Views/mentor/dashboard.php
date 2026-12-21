@@ -1,7 +1,11 @@
 <?php
+
 /**
  * Dashboard Mentor — SIAMANG
- * Variabel dari controller: $mentorProfile, $mahasiswa, $stats
+ *
+ * @var array|null $mentorProfile
+ * @var array      $mahasiswa
+ * @var array      $stats
  */
 helper('user');
 $displayName   = current_user_display()['name'];
@@ -11,9 +15,18 @@ $stats         = ($stats ?? []) + ['pending' => 0, 'total' => 0, 'approved' => 0
 
 $namaBulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 $tglPendek = static function (?string $tgl) use ($namaBulan): string {
-    $ts = $tgl ? strtotime($tgl) : false;
-    return $ts ? date('j', $ts) . ' ' . $namaBulan[(int) date('n', $ts)] . ' ' . date('Y', $ts) : '';
+  $ts = $tgl ? strtotime($tgl) : false;
+  return $ts ? date('j', $ts) . ' ' . $namaBulan[(int) date('n', $ts)] . ' ' . date('Y', $ts) : '';
 };
+$batik = 'https://lh3.googleusercontent.com/aida/ALJJyrDWrDiklLqr_66MHz6gpNQiJHn2sxJfEQDtNK7If-MhevqHsGXKXVadySpi20NzapEOQenM6iGd5E82Z7sDz53NyNAXwIPUxQg9cAT65VAsjcmH5QLW__w3_UzIzI8_oT-8YwhPg8vz85sdM1EW4DpCEeZO1raVZDPpaY06JsL1KC--Wzf0R7Tf7MKJJp_PosYArKksVQlFdxhlj2xq1nDP2L3Wx0b5yOhxab5XV71WV2zQTbUByM8tHejlJvXpx0Ru';
+
+// label, nilai, ikon, warna kartu
+$kartu = [
+  ['Menunggu Persetujuan', $stats['pending'], 'schedule', $stats['pending'] > 0 ? 'bg-amber-100 text-amber-900' : 'bg-white border border-line'],
+  ['Total Diajukan', $stats['total'], 'description', 'bg-primary text-white'],
+  ['Disetujui', $stats['approved'], 'check_circle', 'bg-white border border-line'],
+  ['Ditolak', $stats['rejected'], 'cancel', 'bg-white border border-line'],
+];
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -22,657 +35,234 @@ $tglPendek = static function (?string $tgl) use ($namaBulan): string {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard Mentor — SIAMANG</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?= base_url('css/siamang.css') ?>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#003877',
+            tint: '#C6D7FD',
+            soft: '#F1F4F8',
+            line: '#C2C6D3',
+            muted: '#424751',
+            ink: '#181C1F'
+          },
+          fontFamily: {
+            headline: ['"Mona Sans"', 'sans-serif'],
+            body: ['Commissioner', 'sans-serif']
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@600;700&amp;family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&amp;display=block" rel="stylesheet">
   <style>
-    .content svg { fill: none; stroke: currentColor; stroke-width: 2; flex-shrink: 0; }
-
-    .card {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .section-label {
-      font-family: var(--font-head);
-      font-size: 17px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .icon-box {
-      width: 32px;
-      height: 32px;
-      flex-shrink: 0;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--tint);
-      color: var(--blue);
-    }
-    .icon-box svg { width: 18px; height: 18px; }
-
-    /* ── Pemberitahuan jurnal menunggu ── */
-    .alert-pending {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 24px;
-      padding: 18px 22px;
-      border-radius: 14px;
-      background: var(--amber-l);
-      border: 1px solid var(--amber-b);
-    }
-
-    .alert-pending .al-ic {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      border-radius: 12px;
-      background: var(--amber);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .alert-pending .al-ic svg { width: 22px; height: 22px; }
-
-    .al-text { flex: 1; font-size: 14px; color: #92400e; line-height: 1.5; }
-    .al-text b { font-family: var(--font-head); font-size: 15px; color: #78350f; display: block; }
-
-    .btn-amber {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 10px;
-      background: #b45309;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.2s;
-    }
-    .btn-amber:hover { background: #92400e; }
-
-    .alert-clear {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 24px;
-      padding: 14px 18px;
-      border-radius: 12px;
-      background: var(--green-l);
-      border: 1px solid var(--green-b);
-      color: #166534;
-      font-size: 14px;
-      font-weight: 500;
-    }
-    .alert-clear svg { width: 18px; height: 18px; color: var(--green); }
-
-    /* ── Statistik ── */
-    .stat-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .stat-card.highlight { border-color: var(--amber-b); background: linear-gradient(135deg, #fff 60%, var(--amber-l)); }
-
-    .stat-ic {
-      width: 42px;
-      height: 42px;
-      flex-shrink: 0;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--tint);
-      color: var(--blue);
-    }
-    .stat-ic svg { width: 18px; height: 18px; }
-    .stat-ic.amber { background: var(--amber-l); color: var(--amber); }
-    .stat-ic.green { background: var(--green-l); color: var(--green); }
-    .stat-ic.red   { background: var(--red-l);   color: var(--red); }
-
-    .stat-label {
-      font-size: 12px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-    .stat-val { font-family: var(--font-head); font-size: 16px; font-weight: 700; }
-    .stat-val small { font-family: var(--font-body); font-size: 12px; font-weight: 500; color: var(--sub); }
-
-    /* ── Daftar mahasiswa ── */
-    .mhs-card { padding: 24px 28px; margin-bottom: 24px; }
-
-    .mhs-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-    .mhs-head .count { font-size: 13px; color: var(--sub); }
-
-    .toolbar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-
-    .search {
-      position: relative;
-      flex: 1;
-      min-width: 240px;
-    }
-    .search > svg {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 16px;
-      height: 16px;
-      color: var(--muted);
-      pointer-events: none;
-    }
-    .search input {
-      width: 100%;
-      padding: 11px 40px 11px 40px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      background: var(--tint-bg);
-      font-size: 14px;
-      color: var(--navy);
-      outline: none;
-      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-    }
-    .search input::placeholder { color: var(--muted); }
-    .search input:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1); }
-    .search input::-webkit-search-cancel-button { display: none; }
-
-    .search-clear {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 26px;
-      height: 26px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-    .search-clear:hover { background: var(--tint); color: var(--blue); }
-    .search-clear svg { width: 14px; height: 14px; }
-    .search.has-value .search-clear { display: flex; }
-
-    .tabs {
-      display: inline-flex;
-      padding: 4px;
-      border-radius: 10px;
-      background: var(--tint-bg);
-      border: 1px solid var(--border);
-    }
-    .tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--sub);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .tab.active { background: #fff; color: var(--navy); box-shadow: var(--shadow); }
-    .tab .n {
-      min-width: 20px;
-      padding: 1px 6px;
-      border-radius: 99px;
-      background: var(--amber);
-      color: #fff;
-      font-size: 11px;
-      text-align: center;
-    }
-
-    .mhs-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .mhs-item {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 18px;
-      border-radius: 12px;
-      background: var(--tint-bg);
-      border: 1px solid var(--tint);
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .mhs-item:hover { border-color: var(--blue); box-shadow: 0 2px 12px rgba(0, 123, 255, 0.08); }
-    .mhs-item.has-pending { border-left: 3px solid var(--amber); }
-    .mhs-item[hidden] { display: none; }
-
-    .mhs-av {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--blue), var(--navy2));
-      color: #fff;
-      font-family: var(--font-head);
-      font-size: 15px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mhs-info { flex: 1; min-width: 0; }
-    .mhs-name { font-size: 15px; font-weight: 600; }
-    .mhs-nim { font-size: 13px; color: var(--sub); margin-top: 1px; }
-
-    .mhs-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-      font-size: 12px;
-      color: var(--sub);
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 9px;
-      border-radius: 99px;
-      border: 1px solid;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .chip-amber { background: var(--amber-l); border-color: var(--amber-b); color: #92400e; }
-    .chip-green { background: var(--green-l); border-color: var(--green-b); color: #166534; }
-
-    .btn-lihat {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 9px;
-      background: var(--blue);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-    .btn-lihat:hover { background: var(--navy2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 123, 255, 0.25); }
-    .btn-lihat svg { width: 15px; height: 15px; }
-    .btn-lihat.review { background: #b45309; }
-    .btn-lihat.review:hover { background: #92400e; box-shadow: 0 4px 12px rgba(180, 83, 9, 0.25); }
-
-    mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; }
-
-    .empty {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-    .empty svg { width: 44px; height: 44px; stroke-width: 1.5; color: #c0d4e8; margin-bottom: 10px; }
-    .empty b { display: block; color: var(--navy); font-size: 15px; margin-bottom: 4px; }
-
-    /* ── Biodata mentor ── */
-    .bio-card { padding: 24px 28px; margin: 20px 0 24px; }
-    .bio-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-top: 16px;
-    }
-    .bio-item {
-      padding: 12px 16px;
-      border-radius: 10px;
-      background: var(--tint-bg);
-      border: 1px solid var(--tint);
-    }
-    .bio-label {
-      font-size: 12px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-    .bio-val { font-size: 14px; font-weight: 600; }
-
-    @media (max-width: 900px) {
-      .stat-row, .bio-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 600px) {
-      .alert-pending { flex-direction: column; align-items: flex-start; }
-      .mhs-card, .bio-card { padding: 20px 16px; }
-      .mhs-item { flex-wrap: wrap; }
-      .btn-lihat { width: 100%; justify-content: center; }
-      .tabs { width: 100%; }
-      .tab { flex: 1; justify-content: center; }
+    [hidden] {
+      display: none !important;
     }
   </style>
 </head>
 
-<body>
+<body class="bg-[#DFE2EF] text-ink font-body antialiased min-h-screen flex flex-col">
 
-  <?= view('partials/topbar', ['pageTitle' => 'Dashboard Mentor']) ?>
-
-  <div class="shell">
-    <main class="main">
-      <div class="content">
-
-        <div class="page-eyebrow">Dashboard Mentor</div>
-        <h2 class="page-title">Halo, <?= esc($displayName) ?></h2>
-        <p class="page-sub">Pantau dan setujui jurnal kegiatan mahasiswa magang.</p>
-
-        <!-- Biodata mentor -->
-        <div class="card bio-card">
-          <div class="section-label">
-            <span class="icon-box"><svg viewBox="0 0 24 24">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg></span>
-            Biodata Mentor
-          </div>
-          <div class="bio-grid">
-            <div class="bio-item">
-              <div class="bio-label">Nama Lengkap</div>
-              <div class="bio-val"><?= esc($displayName) ?></div>
-            </div>
-            <div class="bio-item">
-              <div class="bio-label">NIP</div>
-              <div class="bio-val"><?= esc($mentorProfile['nip'] ?? '-') ?></div>
-            </div>
-            <div class="bio-item">
-              <div class="bio-label">Jabatan</div>
-              <div class="bio-val"><?= esc($mentorProfile['jabatan'] ?? '-') ?></div>
-            </div>
-            <div class="bio-item">
-              <div class="bio-label">Bidang</div>
-              <div class="bio-val"><?= esc($mentorProfile['bidang'] ?? '-') ?></div>
-            </div>
-          </div>
+  <header class="sticky top-0 z-20 bg-white border-b border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined w-10 h-10 rounded-xl bg-primary text-white grid place-items-center text-xl">menu_book</span>
+        <div>
+          <div class="font-headline font-bold leading-tight">Sistem Jurnal Magang</div>
+          <div class="text-xs text-muted">Diskominfo Wonogiri</div>
         </div>
-
-        <!-- Pemberitahuan jurnal yang menunggu -->
-        <?php if ($stats['pending'] > 0): ?>
-          <div class="alert-pending">
-            <div class="al-ic">
-              <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-            </div>
-            <div class="al-text">
-              <b><?= $stats['pending'] ?> jurnal butuh persetujuan kamu</b>
-              Diajukan oleh <?= $stats['mhs_pending'] ?> mahasiswa dan masih berstatus menunggu.
-            </div>
-            <button type="button" class="btn-amber" data-show-pending>Tampilkan mahasiswanya</button>
-          </div>
-        <?php else: ?>
-          <div class="alert-clear">
-            <svg viewBox="0 0 24 24">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-              <polyline points="22 4 12 14.01 9 11.01" />
-            </svg>
-            Semua jurnal sudah ditinjau. Tidak ada yang menunggu persetujuan.
-          </div>
-        <?php endif; ?>
-
-        <!-- Statistik -->
-        <div class="stat-row">
-          <div class="stat-card<?= $stats['pending'] > 0 ? ' highlight' : '' ?>">
-            <div class="stat-ic amber"><svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg></div>
-            <div>
-              <div class="stat-label">Menunggu Persetujuan</div>
-              <div class="stat-val"><?= $stats['pending'] ?> <small>jurnal</small></div>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-ic"><svg viewBox="0 0 24 24">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg></div>
-            <div>
-              <div class="stat-label">Total Diajukan</div>
-              <div class="stat-val"><?= $stats['total'] ?> <small>jurnal</small></div>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-ic green"><svg viewBox="0 0 24 24">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg></div>
-            <div>
-              <div class="stat-label">Disetujui</div>
-              <div class="stat-val"><?= $stats['approved'] ?> <small>jurnal</small></div>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-ic red"><svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="15" y1="9" x2="9" y2="15" />
-                <line x1="9" y1="9" x2="15" y2="15" />
-              </svg></div>
-            <div>
-              <div class="stat-label">Ditolak</div>
-              <div class="stat-val"><?= $stats['rejected'] ?> <small>jurnal</small></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Daftar mahasiswa -->
-        <div class="card mhs-card" id="daftar-mahasiswa">
-          <div class="mhs-head">
-            <div class="section-label">
-              <span class="icon-box"><svg viewBox="0 0 24 24">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg></span>
-              Mahasiswa Bimbingan
-            </div>
-            <span class="count" id="mhs-count"><?= count($mahasiswa) ?> mahasiswa</span>
-          </div>
-
-          <?php if (empty($mahasiswa)): ?>
-            <div class="empty">
-              <svg viewBox="0 0 24 24">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <line x1="19" y1="8" x2="19" y2="14" />
-                <line x1="22" y1="11" x2="16" y2="11" />
-              </svg>
-              <b>Belum ada mahasiswa bimbingan</b>
-              Admin akan menentukan mahasiswa yang kamu bimbing. Setelah itu mereka muncul di sini.
-            </div>
-          <?php else: ?>
-
-            <div class="toolbar">
-              <div class="search" id="search-wrap">
-                <svg viewBox="0 0 24 24">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <input type="search" id="search" placeholder="Cari nama atau NIM mahasiswa..." autocomplete="off" aria-label="Cari nama atau NIM mahasiswa">
-                <button type="button" class="search-clear" id="search-clear" aria-label="Hapus pencarian">
-                  <svg viewBox="0 0 24 24">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              </div>
-              <div class="tabs" role="tablist">
-                <button type="button" class="tab active" data-filter="all">Semua</button>
-                <button type="button" class="tab" data-filter="pending">
-                  Perlu persetujuan <span class="n"><?= $stats['mhs_pending'] ?></span>
-                </button>
-              </div>
-            </div>
-
-            <ul class="mhs-list" id="mhs-list">
-              <?php foreach ($mahasiswa as $mhs): ?>
-                <?php
-                $pending  = (int) ($mhs['total_pending'] ?? 0);
-                $nama     = $mhs['name'] ?? '-';
-                $nim      = $mhs['nim'] ?? '';
-                ?>
-                <li class="mhs-item<?= $pending > 0 ? ' has-pending' : '' ?>"
-                  data-search="<?= esc(mb_strtolower($nama . ' ' . $nim), 'attr') ?>"
-                  data-pending="<?= $pending ?>">
-                  <div class="mhs-av"><?= esc(name_initials($nama)) ?></div>
-                  <div class="mhs-info">
-                    <div class="mhs-name" data-text><?= esc($nama) ?></div>
-                    <div class="mhs-nim">NIM <span data-text><?= esc($nim !== '' ? $nim : '—') ?></span></div>
-                    <div class="mhs-meta">
-                      <span><?= (int) ($mhs['total_jurnal'] ?? 0) ?> jurnal</span>
-                      <?php if ($pending > 0): ?>
-                        <span class="chip chip-amber"><?= $pending ?> menunggu</span>
-                        <?php if (! empty($mhs['pending_terakhir'])): ?>
-                          <span>terbaru <?= $tglPendek($mhs['pending_terakhir']) ?></span>
-                        <?php endif; ?>
-                      <?php elseif ((int) ($mhs['total_jurnal'] ?? 0) > 0): ?>
-                        <span class="chip chip-green">Semua sudah ditinjau</span>
-                      <?php endif; ?>
-                    </div>
-                  </div>
-                  <a href="<?= base_url('mentor/journal?user_id=' . (int) $mhs['id']) ?>" class="btn-lihat<?= $pending > 0 ? ' review' : '' ?>">
-                    <svg viewBox="0 0 24 24">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                    <?= $pending > 0 ? 'Tinjau Jurnal' : 'Lihat Jurnal' ?>
-                  </a>
-                </li>
-              <?php endforeach; ?>
-            </ul>
-
-            <div class="empty" id="no-result" hidden>
-              <svg viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <b>Tidak ada yang cocok</b>
-              <span id="no-result-text">Coba kata kunci lain.</span>
-            </div>
-
-          <?php endif; ?>
-        </div>
-
+        <span class="hidden sm:block border-l border-line pl-4 ml-2 text-sm font-semibold text-muted">Dashboard Mentor</span>
       </div>
-    </main>
-  </div>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 rounded-full bg-soft border border-line p-1 pr-4">
+          <span class="w-8 h-8 rounded-full bg-primary text-white grid place-items-center text-sm font-semibold"><?= esc(name_initials($displayName)) ?></span>
+          <span class="text-sm font-semibold"><?= esc($displayName) ?></span>
+        </div>
+        <!-- Cocokkan dengan cara logout di partials/topbar -->
+        <a href="<?= base_url('logout') ?>" class="inline-flex items-center gap-2 rounded-full bg-soft border border-line px-4 py-2 text-sm font-semibold">
+          <span class="material-symbols-outlined text-base">logout</span>Logout
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 flex flex-col gap-6">
+
+    <section class="relative overflow-hidden rounded-2xl bg-primary text-white p-8 flex flex-wrap items-center justify-between gap-4">
+      <img src="<?= esc($batik, 'attr') ?>" alt="" class="absolute inset-y-0 right-0 w-2/3 h-full object-cover object-right opacity-45">
+      <div class="absolute inset-0 bg-gradient-to-r from-primary via-primary/90 to-primary/30"></div>
+      <div class="relative">
+        <div class="text-xs font-semibold uppercase tracking-wider text-blue-200">Dashboard Mentor · Portal Jurnal Magang</div>
+        <h1 class="font-headline text-3xl font-bold">Halo, <?= esc($displayName) ?></h1>
+        <p>Pantau dan setujui jurnal kegiatan mahasiswa magang.</p>
+      </div>
+      <?php if ($stats['pending'] > 0): ?>
+        <span class="relative inline-flex items-center gap-2 rounded-full bg-amber-100 text-amber-900 px-4 py-2 text-sm font-semibold">
+          <span class="material-symbols-outlined text-base">notifications_active</span><?= (int) $stats['pending'] ?> jurnal butuh persetujuan
+        </span>
+      <?php endif ?>
+    </section>
+
+    <section aria-label="Biodata Mentor" class="rounded-2xl bg-white border border-line p-6 shadow-sm flex flex-col gap-4">
+      <h2 class="font-headline font-bold">Biodata Mentor</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <?php foreach (['Nama Lengkap' => $displayName, 'NIP' => $mentorProfile['nip'] ?? '-', 'Jabatan' => $mentorProfile['jabatan'] ?? '-', 'Bidang' => $mentorProfile['bidang'] ?? '-'] as $label => $isi): ?>
+          <div class="rounded-xl bg-soft border border-line px-4 py-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-muted"><?= $label ?></div>
+            <div class="font-headline font-bold"><?= esc($isi) ?></div>
+          </div>
+        <?php endforeach ?>
+      </div>
+    </section>
+
+    <?php if ($stats['pending'] > 0): ?>
+      <section role="status" class="rounded-2xl bg-amber-100 text-amber-900 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-headline font-bold"><?= (int) $stats['pending'] ?> jurnal butuh persetujuan kamu</h2>
+          <p class="text-sm">Diajukan oleh <?= (int) $stats['mhs_pending'] ?> mahasiswa dan masih berstatus menunggu.</p>
+        </div>
+        <button type="button" data-show-pending class="rounded-full bg-[#9A3412] text-white px-6 py-2 text-sm font-semibold">Tampilkan mahasiswanya</button>
+      </section>
+    <?php else: ?>
+      <div class="rounded-2xl bg-green-100 text-green-900 p-4 text-sm">Semua jurnal sudah ditinjau. Tidak ada yang menunggu persetujuan.</div>
+    <?php endif ?>
+
+    <section aria-label="Statistik Jurnal" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <?php foreach ($kartu as [$label, $nilai, $ikon, $warna]): ?>
+        <article class="relative overflow-hidden rounded-2xl p-6 shadow-sm <?= $warna ?>">
+          <?php if ($label === 'Total Diajukan'): ?>
+            <img src="<?= esc($batik, 'attr') ?>" alt="" class="absolute inset-0 w-full h-full object-cover object-left opacity-20">
+          <?php endif ?>
+          <div class="relative flex items-center justify-between gap-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wider"><?= $label ?></h2>
+            <span class="material-symbols-outlined w-9 h-9 shrink-0 rounded-full bg-white text-primary grid place-items-center text-base"><?= $ikon ?></span>
+          </div>
+          <div class="relative mt-4 flex items-baseline justify-between">
+            <span class="font-headline text-4xl font-bold"><?= (int) $nilai ?></span><span class="text-xs">jurnal</span>
+          </div>
+        </article>
+      <?php endforeach ?>
+    </section>
+
+    <section id="daftar-mahasiswa" class="rounded-2xl bg-white border border-line p-6 shadow-sm flex flex-col gap-4">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <h2 class="font-headline font-bold">Mahasiswa Bimbingan</h2>
+        <span id="mhs-count" class="rounded-full bg-tint px-4 py-1 text-sm font-semibold"><?= count($mahasiswa) ?> mahasiswa</span>
+      </header>
+
+      <?php if (empty($mahasiswa)): ?>
+        <div class="rounded-xl bg-soft p-8 text-center text-sm">
+          <b class="block">Belum ada mahasiswa bimbingan</b>
+          Admin akan menentukan mahasiswa yang kamu bimbing. Setelah itu mereka muncul di sini.
+        </div>
+      <?php else: ?>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <input id="search" type="search" autocomplete="off" aria-label="Cari nama atau NIM mahasiswa" placeholder="Cari nama atau NIM mahasiswa..."
+            class="flex-1 min-w-64 rounded-full bg-soft border border-line px-5 py-2 text-sm">
+          <div class="inline-flex gap-1 rounded-full bg-soft border border-line p-1 text-sm font-semibold">
+            <button type="button" data-filter="all" aria-pressed="true" class="rounded-full px-4 py-1 aria-pressed:bg-primary aria-pressed:text-white">Semua</button>
+            <button type="button" data-filter="pending" aria-pressed="false" class="rounded-full px-4 py-1 aria-pressed:bg-primary aria-pressed:text-white">Perlu persetujuan <?= (int) $stats['mhs_pending'] ?></button>
+          </div>
+        </div>
+
+        <ul class="flex flex-col gap-4">
+          <?php foreach ($mahasiswa as $mhs): ?>
+            <?php
+            $pending = (int) ($mhs['total_pending'] ?? 0);
+            $total   = (int) ($mhs['total_jurnal'] ?? 0);
+            $nama    = $mhs['name'] ?? '-';
+            $nim     = $mhs['nim'] ?? '';
+            ?>
+            <li data-row data-pending="<?= $pending ?>" data-search="<?= esc(mb_strtolower($nama . ' ' . $nim), 'attr') ?>"
+              class="rounded-xl bg-soft border <?= $pending > 0 ? 'border-[#9A3412]' : 'border-line' ?> p-4 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <span class="w-11 h-11 rounded-full grid place-items-center font-semibold <?= $pending > 0 ? 'bg-primary text-white' : 'bg-tint' ?>"><?= esc(name_initials($nama)) ?></span>
+                <div class="text-sm text-muted">
+                  <div><b class="font-headline text-base text-ink"><?= esc($nama) ?></b> <span class="font-mono">NIM <?= esc($nim !== '' ? $nim : '—') ?></span></div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span><?= $total ?> jurnal</span>
+                    <?php if ($pending > 0): ?>
+                      <span class="rounded-full bg-amber-100 text-amber-900 px-2 text-xs font-semibold"><?= $pending ?> menunggu</span>
+                      <?php if (! empty($mhs['pending_terakhir'])): ?>
+                        <span class="text-xs">terbaru <?= $tglPendek($mhs['pending_terakhir']) ?></span>
+                      <?php endif ?>
+                    <?php elseif ($total > 0): ?>
+                      <span class="rounded-full bg-green-100 text-green-900 px-2 text-xs font-semibold">Semua sudah ditinjau</span>
+                    <?php endif ?>
+                  </div>
+                </div>
+              </div>
+              <a href="<?= base_url('mentor/journal?user_id=' . (int) $mhs['id']) ?>"
+                class="inline-flex items-center gap-2 rounded-full text-white px-6 py-2 text-sm font-semibold <?= $pending > 0 ? 'bg-[#9A3412]' : 'bg-primary' ?>">
+                <span class="material-symbols-outlined text-base">visibility</span><?= $pending > 0 ? 'Tinjau Jurnal' : 'Lihat Jurnal' ?>
+              </a>
+            </li>
+          <?php endforeach ?>
+        </ul>
+
+        <div id="no-result" hidden class="rounded-xl bg-soft p-8 text-center text-sm">
+          <b class="block">Tidak ada yang cocok</b>Coba kata kunci nama atau NIM lain.
+        </div>
+      <?php endif ?>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#0B4F9E] bg-primary">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap justify-between gap-2 text-xs text-[#ABC7FF]">
+      <span>© 2026 Dinas Komunikasi dan Informatika Wonogiri</span>
+      <span>Portal Pembimbing Lapangan</span>
+    </div>
+  </footer>
 
   <script>
-    (function () {
-      const list = document.getElementById('mhs-list');
-      if (!list) return;
-
-      const items     = [...list.querySelectorAll('.mhs-item')];
-      const input     = document.getElementById('search');
-      const wrap      = document.getElementById('search-wrap');
-      const clearBtn  = document.getElementById('search-clear');
-      const tabs      = [...document.querySelectorAll('.tab')];
-      const countEl   = document.getElementById('mhs-count');
-      const noResult  = document.getElementById('no-result');
-      const noResText = document.getElementById('no-result-text');
+    (function() {
+      const search = document.getElementById('search');
+      if (!search) return;
+      const tabs = document.querySelectorAll('[data-filter]');
+      const rows = document.querySelectorAll('[data-row]');
       let filter = 'all';
 
-      // Simpan teks asli untuk penyorotan kata kunci
-      items.forEach(li => li.querySelectorAll('[data-text]').forEach(el => el.dataset.raw = el.textContent));
-
-      const escapeHtml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-      function highlight(el, q) {
-        const raw = el.dataset.raw;
-        if (!q) { el.textContent = raw; return; }
-        const i = raw.toLowerCase().indexOf(q);
-        el.innerHTML = i < 0 ? escapeHtml(raw)
-          : escapeHtml(raw.slice(0, i)) + '<mark>' + escapeHtml(raw.slice(i, i + q.length)) + '</mark>' + escapeHtml(raw.slice(i + q.length));
-      }
-
       function apply() {
-        const q = input.value.trim().toLowerCase();
-        wrap.classList.toggle('has-value', input.value !== '');
-        let shown = 0;
-
-        items.forEach(li => {
-          const okText    = !q || li.dataset.search.includes(q);
-          const okPending = filter === 'all' || Number(li.dataset.pending) > 0;
-          const visible   = okText && okPending;
-          li.hidden = !visible;
-          if (visible) shown++;
-          li.querySelectorAll('[data-text]').forEach(el => highlight(el, visible ? q : ''));
+        const q = search.value.trim().toLowerCase();
+        let n = 0;
+        rows.forEach(function(row) {
+          const show = (filter === 'all' || Number(row.dataset.pending) > 0) && row.dataset.search.includes(q);
+          row.hidden = !show;
+          if (show) n++;
         });
-
-        countEl.textContent = (q || filter !== 'all')
-          ? shown + ' dari ' + items.length + ' mahasiswa'
-          : items.length + ' mahasiswa';
-
-        noResult.hidden = shown > 0;
-        if (shown === 0) {
-          noResText.textContent = (filter === 'pending' && !q)
-            ? 'Tidak ada mahasiswa dengan jurnal yang menunggu persetujuan.'
-            : 'Tidak ada mahasiswa dengan nama atau NIM "' + input.value.trim() + '".';
-        }
+        document.getElementById('mhs-count').textContent =
+          (q || filter !== 'all') ? n + ' dari ' + rows.length + ' mahasiswa' : rows.length + ' mahasiswa';
+        document.getElementById('no-result').hidden = n > 0;
       }
 
-      function setFilter(f) {
-        filter = f;
-        tabs.forEach(t => t.classList.toggle('active', t.dataset.filter === f));
+      function setFilter(value) {
+        filter = value;
+        tabs.forEach(function(t) {
+          t.setAttribute('aria-pressed', t.dataset.filter === value);
+        });
         apply();
       }
 
-      input.addEventListener('input', apply);
-      input.addEventListener('keydown', e => { if (e.key === 'Escape') { input.value = ''; apply(); } });
-      clearBtn.addEventListener('click', () => { input.value = ''; apply(); input.focus(); });
-      tabs.forEach(t => t.addEventListener('click', () => setFilter(t.dataset.filter)));
-
-      const showPending = document.querySelector('[data-show-pending]');
-      if (showPending) {
-        showPending.addEventListener('click', () => {
-          setFilter('pending');
-          document.getElementById('daftar-mahasiswa').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      search.addEventListener('input', apply);
+      tabs.forEach(function(t) {
+        t.addEventListener('click', function() {
+          setFilter(t.dataset.filter);
         });
-      }
+      });
+
+      const show = document.querySelector('[data-show-pending]');
+      if (show) show.addEventListener('click', function() {
+        setFilter('pending');
+        document.getElementById('daftar-mahasiswa').scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
     })();
   </script>
-
 </body>
 
 </html>
