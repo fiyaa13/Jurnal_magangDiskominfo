@@ -196,6 +196,7 @@ $batik = base_url('images/batik.jpg');
       document.getElementById('btn-clear-file').addEventListener('click', clearFile);
     })();
   </script>
+  <script src="<?= base_url('js/ui-effects.js') ?>" defer></script>
 </body>
 
 </html>

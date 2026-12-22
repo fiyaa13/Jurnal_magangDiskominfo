@@ -354,6 +354,7 @@ $batik = base_url('images/batik.jpg');
       });
     })();
   </script>
+  <script src="<?= base_url('js/ui-effects.js') ?>" defer></script>
 </body>
 
 </html>
