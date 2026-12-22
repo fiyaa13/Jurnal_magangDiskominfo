@@ -180,6 +180,9 @@ $batik = base_url('images/batik.jpg');
               </td>
               <td class="px-4 py-4">
                 <div class="flex gap-2">
+                  <a href="<?= base_url('admin/akun/edit/' . (int) $m['id']) ?>" class="inline-flex items-center gap-1 rounded-full bg-tint px-3 py-1 font-semibold">
+                    <span class="material-symbols-outlined text-base">edit</span>Edit
+                  </a>
                   <form method="post" action="<?= base_url('admin/akun/reset-password/' . (int) $m['id']) ?>"
                     data-confirm="Reset password <?= esc($m['name'], 'attr') ?>? Password lama tidak bisa dipakai lagi.">
                     <?= csrf_field() ?>

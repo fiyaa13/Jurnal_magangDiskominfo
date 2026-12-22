@@ -81,6 +81,10 @@ $routes->group('admin', ['filter' => ['auth', 'role:admin']], function ($routes)
     $routes->post('mahasiswa/pembimbing/(:num)', 'AdminController::setPembimbing/$1');
     $routes->post('akun/reset-password/(:num)', 'AdminController::resetPassword/$1');
     $routes->post('akun/hapus/(:num)', 'AdminController::hapus/$1');
+
+    // Edit data akun mahasiswa / mentor
+    $routes->get('akun/edit/(:num)', 'AdminController::edit/$1');
+    $routes->post('akun/update/(:num)', 'AdminController::update/$1');
 });
 
 // =======================

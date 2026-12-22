@@ -283,4 +283,169 @@ class AdminController extends BaseController
 
         return $hasil;
     }
+
+    // =========================
+    // EDIT DATA AKUN (mahasiswa / mentor)
+    // =========================
+
+    /** Akun mahasiswa atau mentor beserta profilnya; null jika tidak ada atau peran lain. */
+    private function akunDenganProfil(int $id): ?array
+    {
+        $db   = db_connect();
+        $user = $db->table('users')->where('id', $id)->get()->getRowArray();
+
+        if (! $user || ! in_array($user['role'], ['mahasiswa', 'mentor'], true)) {
+            return null;
+        }
+
+        $tabel  = $user['role'] === 'mahasiswa' ? 'mahasiswa_profiles' : 'mentor_profiles';
+        $profil = $db->table($tabel)->where('user_id', $id)->get()->getRowArray() ?? [];
+
+        return ['user' => $user, 'profil' => $profil];
+    }
+
+    public function edit($id)
+    {
+        if ($r = $this->bukanAdmin()) {
+            return $r;
+        }
+
+        $akun = $this->akunDenganProfil((int) $id);
+
+        if ($akun === null) {
+            return redirect()->to('/admin')->with('error', 'Akun tidak ditemukan.');
+        }
+
+        return view('admin/edit_akun', $akun + [
+            'menu'   => $this->hitungMenu(),
+            'errors' => session()->getFlashdata('errors') ?? [],
+        ]);
+    }
+
+    public function update($id)
+    {
+        if ($r = $this->bukanAdmin()) {
+            return $r;
+        }
+
+        $id   = (int) $id;
+        $akun = $this->akunDenganProfil($id);
+
+        if ($akun === null) {
+            return redirect()->to('/admin')->with('error', 'Akun tidak ditemukan.');
+        }
+
+        $role = $akun['user']['role'];
+        $post = fn (string $k) => trim((string) $this->request->getPost($k));
+
+        $data = [
+            'name'  => $post('name'),
+            'email' => mb_strtolower($post('email')),
+        ];
+
+        // Unik, kecuali untuk akun yang sedang diedit
+        $rules = [
+            'name'  => 'required|max_length[100]',
+            'email' => "required|valid_email|max_length[100]|is_unique[users.email,id,{$id}]",
+        ];
+        $messages = [
+            'name'  => ['required' => 'Nama wajib diisi.'],
+            'email' => [
+                'required'    => 'Email wajib diisi.',
+                'valid_email' => 'Format email tidak valid.',
+                'is_unique'   => 'Email ini sudah dipakai akun lain.',
+            ],
+        ];
+
+        if ($role === 'mahasiswa') {
+            $data += [
+                'nim'              => mb_strtoupper(preg_replace('/\s+/', '', $post('nim'))),
+                'asal_universitas' => $post('asal_universitas'),
+                'bidang_magang'    => $post('bidang_magang'),
+                'periode_magang'   => $post('periode_magang'),
+            ];
+            $rules += [
+                'nim'              => "required|alpha_numeric|max_length[30]|is_unique[mahasiswa_profiles.nim,user_id,{$id}]",
+                'asal_universitas' => 'required|max_length[150]',
+                'bidang_magang'    => 'required|max_length[100]',
+                'periode_magang'   => 'required|max_length[100]',
+            ];
+            $messages += [
+                'nim' => [
+                    'required'      => 'NIM wajib diisi.',
+                    'alpha_numeric' => 'NIM hanya boleh berisi huruf dan angka.',
+                    'is_unique'     => 'NIM ini sudah dipakai mahasiswa lain.',
+                ],
+                'asal_universitas' => ['required' => 'Asal universitas wajib diisi.'],
+                'bidang_magang'    => ['required' => 'Bidang magang wajib diisi.'],
+                'periode_magang'   => ['required' => 'Periode magang wajib diisi.'],
+            ];
+        } else {
+            $data += [
+                'nip'     => preg_replace('/\s+/', '', $post('nip')),
+                'jabatan' => $post('jabatan'),
+                'bidang'  => $post('bidang'),
+            ];
+            $rules += [
+                'nip'     => "required|numeric|max_length[30]|is_unique[mentor_profiles.nip,user_id,{$id}]",
+                'jabatan' => 'required|max_length[100]',
+                'bidang'  => 'required|max_length[100]',
+            ];
+            $messages += [
+                'nip' => [
+                    'required'  => 'NIP wajib diisi.',
+                    'numeric'   => 'NIP hanya boleh berisi angka.',
+                    'is_unique' => 'NIP ini sudah dipakai mentor lain.',
+                ],
+                'jabatan' => ['required' => 'Jabatan wajib diisi.'],
+                'bidang'  => ['required' => 'Bidang wajib diisi.'],
+            ];
+        }
+
+        if (! $this->validateData($data, $rules, $messages)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $db    = db_connect();
+        $tabel = $role === 'mahasiswa' ? 'mahasiswa_profiles' : 'mentor_profiles';
+        $kolom = $role === 'mahasiswa'
+            ? ['nim', 'asal_universitas', 'bidang_magang', 'periode_magang']
+            : ['nip', 'jabatan', 'bidang'];
+
+        $profil = array_intersect_key($data, array_flip($kolom));
+
+        // Tabel mentor_profiles punya kolom nama: samakan dengan nama akun
+        if ($db->fieldExists('nama', $tabel)) {
+            $profil['nama'] = $data['name'];
+        }
+
+        $db->transBegin();
+
+        try {
+            $db->table('users')->where('id', $id)->update([
+                'name'  => $data['name'],
+                'email' => $data['email'],
+            ]);
+
+            if ($akun['profil'] === []) {
+                $db->table($tabel)->insert($profil + ['user_id' => $id]);
+            } else {
+                $db->table($tabel)->where('user_id', $id)->update($profil);
+            }
+
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Transaksi basis data gagal.');
+            }
+
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Gagal mengubah akun {id}: {pesan}', ['id' => $id, 'pesan' => $e->getMessage()]);
+
+            return redirect()->back()->withInput()->with('error', 'Perubahan gagal disimpan. Detail tercatat di log.');
+        }
+
+        return redirect()->to('/admin/' . $role)
+            ->with('success', "Data {$data['name']} berhasil diperbarui.");
+    }
 }
