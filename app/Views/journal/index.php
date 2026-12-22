@@ -19,7 +19,7 @@ $totalPending  = $totalPending ?? 0;
 $totalApproved = $totalApproved ?? 0;
 $totalRejected = $totalRejected ?? 0;
 
-$batik = 'https://lh3.googleusercontent.com/aida/ALJJyrBhchKDwn1imseFaYQy4xFGUInvnuycg89obldsLvEByoGpYs9cKe_k7I-JIaQ6IZXWItW6pgu7Sre0XhbMbYOyeo3Y5uzDmunLXsbvYR8xGN4wHEZa68cIB723NAO4CyATYhI5aKv3f8VH47f4akq1ADFUZVNH6YnL1yrnFq1fyOLbpLv-B8xbYk79PKYRCGrualvLjV2esWNJd5rGVr1LRwlOSTcdLwI2dwigL6-HwSdaGhQzjJN1eERVL2d25HpE';
+$batik = base_url('images/batik.jpg');
 
 $kartu = [
   ['Total Jurnal', $totalJurnal, 'entri', 'bg-primary text-white'],

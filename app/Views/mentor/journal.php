@@ -26,7 +26,7 @@ $namaHari  = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 $namaBulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 $labelTab  = ['pending' => 'Menunggu', 'all' => 'Semua', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'];
 $warna     = ['pending' => 'bg-amber-100 text-amber-900', 'approved' => 'bg-green-100 text-green-900', 'rejected' => 'bg-red-100 text-red-900'];
-$batik = 'https://lh3.googleusercontent.com/aida/ALJJyrDWrDiklLqr_66MHz6gpNQiJHn2sxJfEQDtNK7If-MhevqHsGXKXVadySpi20NzapEOQenM6iGd5E82Z7sDz53NyNAXwIPUxQg9cAT65VAsjcmH5QLW__w3_UzIzI8_oT-8YwhPg8vz85sdM1EW4DpCEeZO1raVZDPpaY06JsL1KC--Wzf0R7Tf7MKJJp_PosYArKksVQlFdxhlj2xq1nDP2L3Wx0b5yOhxab5XV71WV2zQTbUByM8tHejlJvXpx0Ru';
+$batik = base_url('images/batik.jpg');
 ?>
 <!DOCTYPE html>
 <html lang="id">

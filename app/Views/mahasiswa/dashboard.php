@@ -21,7 +21,7 @@ $profileFields = [
   'periode_magang'   => 'Periode Magang',
   'pembimbing'       => 'Pembimbing Lapangan',
 ];
-$batik = 'https://lh3.googleusercontent.com/aida/ALJJyrCQECsX1t-DEF7pZr3sT5I3X8UDcQUt0HZazuIOGes1yMSqNndy6XKzOHsAVfqxGw5o4EsbE_Ie7ykTZc-cBvgi3O8sa2TdaYiJVxRCF1xQpePLjbI1txNKbRlgDBFSGq7WFNholWdil8FIcw4qWUVxLau4LTHGG-_wP6yyw67Kma5rOvA3fkUgUmtO5ivvdpYxTvHkN1ZkTEnVIPgeaJSooPUFF-Rytac8o0J2yQYXErWaPD2Re5Dlf_yBtLuB_f25';
+$batik = base_url('images/batik.jpg');
 ?>
 <!DOCTYPE html>
 <html lang="id">

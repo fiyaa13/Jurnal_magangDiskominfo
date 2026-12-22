@@ -1,6 +1,6 @@
 <?php
 // Gambar batik dari Google Stitch. Cukup ganti di sini kalau gambarnya sudah disimpan sendiri.
-$batik = 'https://lh3.googleusercontent.com/aida/ALJJyrAanU5aBTYDIq_HicEFBLfNiBPAojoHVXkgUrEe6GhFggEXFP03nPF4geZfBoKAp5xpaSO-q2RIWJX_-qgQlHObaZ7F9V4gdGANymYC4xMBXG8SVHPZFhvIR4ppdh3EGBmo8XnvKrR7zvd-GyMGkNYlWgOi5xcB-fMSvsFGf3fatv-Fu0J8-x1thQrmz3zEQuW-8bJl-pHfyPeu_feGgblmS90JMpHJOG_oBUmHRDuwyjMwnUuG-a07IbEvSTS9YcXX';
+$batik = base_url('images/batik.jpg');
 ?>
 <!DOCTYPE html>
 <html lang="id">

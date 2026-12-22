@@ -18,7 +18,7 @@ $tglPendek = static function (?string $tgl) use ($namaBulan): string {
   $ts = $tgl ? strtotime($tgl) : false;
   return $ts ? date('j', $ts) . ' ' . $namaBulan[(int) date('n', $ts)] . ' ' . date('Y', $ts) : '';
 };
-$batik = 'https://lh3.googleusercontent.com/aida/ALJJyrDWrDiklLqr_66MHz6gpNQiJHn2sxJfEQDtNK7If-MhevqHsGXKXVadySpi20NzapEOQenM6iGd5E82Z7sDz53NyNAXwIPUxQg9cAT65VAsjcmH5QLW__w3_UzIzI8_oT-8YwhPg8vz85sdM1EW4DpCEeZO1raVZDPpaY06JsL1KC--Wzf0R7Tf7MKJJp_PosYArKksVQlFdxhlj2xq1nDP2L3Wx0b5yOhxab5XV71WV2zQTbUByM8tHejlJvXpx0Ru';
+$batik = base_url('images/batik.jpg');
 
 // label, nilai, ikon, warna kartu
 $kartu = [

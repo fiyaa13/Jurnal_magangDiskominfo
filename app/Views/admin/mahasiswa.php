@@ -8,7 +8,7 @@
  * @var array $menu
  */
 $tanpaPembimbing = count(array_filter($mahasiswa, static fn($m) => empty($m['mentor_id'])));
-$batik  = 'https://lh3.googleusercontent.com/aida/ALJJyrAZ_rR85xlRoR3xYCLP1dViiesQ1Q43f49bwXZOjYkEaRz2ppunjA1bPapbjDnVK7te-E2155Ho-P1qXvz7v-uN-XnbzJ8Dkx-7lzjIoJ4bBl_N_-I2RklYZKVQuP3UM1STcm8aZO4qElPnsLnmlxlpSzrCxrmFKm5uzKAm-wi33skEcyFOugk5rHgI6Q75gfxwB3BSESY6odDiAK2RSfa2SdSCOhi1GRI7VnUFbM2FjmlhBYKVQcHdLDFhI_Rbdog1';
+$batik = base_url('images/batik.jpg');
 ?>
 <!DOCTYPE html>
 <html lang="id">

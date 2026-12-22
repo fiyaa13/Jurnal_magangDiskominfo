@@ -1,7 +1,7 @@
 <?php
 $errors = session()->getFlashdata('errors') ?? [];
 // Gambar batik dari Google Stitch. Cukup ganti di sini kalau gambarnya sudah disimpan sendiri.
-$batik = 'https://lh3.googleusercontent.com/aida/ALJJyrBClQ1DypurMVoLrJoo1bxEcT3JM_N9Wof_hR0Wx5SEW8rSVSiWIp09kUPmSlqskak6zZRV1dUFhjbeBMrGdP32b26yx51NSPxmF0MqkQx8Jv6i2bXqqVyzqIaUpgZTupk32JhHmoHct9EpaFBiVGF6eZzIYqqSF4KlCb4GyA-yEdbvoTr4LfdTxbjJvd_TgWyb4zzTFXIWDSQ5ZNY7yi5f6nc0PMx6mhjgUke0l1DUYHWBVMbuo2lZ294TJuhjxU2H';
+$batik = base_url('images/batik.jpg');
 ?>
 <!DOCTYPE html>
 <html lang="id">
