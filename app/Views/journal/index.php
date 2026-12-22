@@ -157,7 +157,7 @@ $statusInfo = [
               </td>
               <td class="px-6 py-4 text-muted break-words"><?= ! empty($j['mentor_note']) ? esc($j['mentor_note']) : '—' ?></td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <?php if ($j['status'] === 'pending'): ?>
+                <?php if (in_array($j['status'], ['pending', 'rejected'], true)): ?>
                   <a href="<?= base_url('journal/edit/' . $j['id']) ?>" class="inline-flex items-center gap-1 rounded-full bg-tint px-4 py-1 text-xs font-semibold">
                     <span class="material-symbols-outlined text-sm">edit</span>Edit
                   </a>

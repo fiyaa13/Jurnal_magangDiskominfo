@@ -97,7 +97,7 @@ $batik = base_url('images/batik.jpg');
       <div class="p-6 sm:p-8 flex flex-col gap-6">
         <div role="note" class="rounded-xl bg-amber-100 text-amber-900 p-4 flex gap-2 text-sm">
           <span class="material-symbols-outlined text-base">info</span>
-          <p><b>Perhatian:</b> Tanggal jurnal tidak dapat diubah. Kamu hanya bisa mengedit deskripsi dan foto bukti selama jurnal masih berstatus <b>pending</b>.</p>
+          <p><b>Perhatian:</b> Tanggal jurnal tidak dapat diubah. Kamu hanya bisa mengedit deskripsi dan foto bukti selama jurnal masih berstatus <b>menunggu</b> atau <b>ditolak</b>. Setelah disimpan, jurnal kembali menunggu validasi mentor.</p>
         </div>
 
         <?php if (session()->getFlashdata('error')): ?>

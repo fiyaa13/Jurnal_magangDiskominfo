@@ -318,7 +318,7 @@
         <!-- SEARCH -->
         <div class="search-card">
             <form method="get" class="search-form">
-                <input type="text" name="q" class="search-input" placeholder="Cari nama mahasiswa..." value="<?= esc($keyword ?? '') ?>">
+                <input type="text" name="q" class="search-input" placeholder="Cari nama atau NIM mahasiswa..." value="<?= esc($keyword ?? '') ?>">
                 <button type="submit" class="btn-search">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8" />

@@ -150,10 +150,10 @@ class JournalController extends BaseController
                 ->with('error', 'Akses ditolak');
         }
 
-        // Hanya boleh edit jika masih pending
-        if ($journal['status'] !== 'pending') {
+        // Boleh diedit selama masih menunggu, atau setelah ditolak mentor (revisi)
+        if (! in_array($journal['status'], ['pending', 'rejected'], true)) {
             return redirect()->to('/journal')
-                ->with('error', 'Jurnal yang sudah diproses tidak bisa diedit');
+                ->with('error', 'Jurnal yang sudah disetujui tidak bisa diedit');
         }
 
         return view('journal/edit', ['journal' => $journal] + $this->sidebarData());
@@ -171,19 +171,55 @@ class JournalController extends BaseController
                 ->with('error', 'Akses ditolak');
         }
 
-        if ($journal['status'] !== 'pending') {
+        if (! in_array($journal['status'], ['pending', 'rejected'], true)) {
             return redirect()->to('/journal')
-                ->with('error', 'Jurnal tidak bisa diubah');
+                ->with('error', 'Jurnal yang sudah disetujui tidak bisa diubah');
         }
 
-        $this->journal->update($id, [
+        $data = [
             'deskripsi'   => $this->request->getPost('deskripsi'),
+            // Jurnal yang direvisi kembali menunggu validasi mentor
             'status'      => 'pending',
             'mentor_note' => null,
-        ]);
+        ];
+
+        // Ganti foto bukti jika mahasiswa mengunggah yang baru (opsional)
+        $file = $this->request->getFile('bukti');
+
+        if ($file !== null && $file->getError() !== UPLOAD_ERR_NO_FILE) {
+            $valid = $this->validate([
+                'bukti' => [
+                    'rules'  => 'uploaded[bukti]|is_image[bukti]|mime_in[bukti,image/jpg,image/jpeg,image/png]|max_size[bukti,2048]',
+                    'errors' => [
+                        'uploaded' => 'Foto bukti gagal diunggah, coba lagi.',
+                        'is_image' => 'File bukti harus berupa gambar.',
+                        'mime_in'  => 'Format foto bukti harus JPG, JPEG, atau PNG.',
+                        'max_size' => 'Ukuran foto bukti maksimal 2 MB.',
+                    ],
+                ],
+            ]);
+
+            if (! $valid) {
+                return redirect()->back()->withInput()
+                    ->with('error', $this->validator->getError('bukti'));
+            }
+
+            $namaBaru = $file->getRandomName();
+            $file->move($this->buktiDir(), $namaBaru);
+            $data['bukti'] = $namaBaru;
+
+            // Hapus foto lama
+            if (! empty($journal['bukti']) && is_file($this->buktiDir() . basename($journal['bukti']))) {
+                unlink($this->buktiDir() . basename($journal['bukti']));
+            }
+        }
+
+        $this->journal->update($id, $data);
 
         return redirect()->to('/journal')
-            ->with('success', 'Jurnal berhasil diperbarui');
+            ->with('success', $journal['status'] === 'rejected'
+                ? 'Revisi jurnal terkirim dan menunggu validasi mentor'
+                : 'Jurnal berhasil diperbarui');
     }
 
     // =========================
@@ -198,9 +234,9 @@ class JournalController extends BaseController
                 ->with('error', 'Akses ditolak');
         }
 
-        if ($journal['status'] !== 'pending') {
+        if (! in_array($journal['status'], ['pending', 'rejected'], true)) {
             return redirect()->to('/journal')
-                ->with('error', 'Jurnal tidak bisa dihapus');
+                ->with('error', 'Jurnal yang sudah disetujui tidak bisa dihapus');
         }
 
         $this->journal->delete($id);

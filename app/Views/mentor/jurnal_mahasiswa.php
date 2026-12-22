@@ -296,7 +296,7 @@
                             <?php foreach ($journals as $j): ?>
                                 <tr>
                                     <td><?= esc($j['tanggal']) ?></td>
-                                    <td><?= esc($j['kegiatan']) ?></td>
+                                    <td><?= nl2br(esc($j['deskripsi'] ?? '')) ?></td>
                                     <td>
                                         <?php if ($j['status'] == 'pending'): ?>
                                             <span class="badge badge-pending">Pending</span>
