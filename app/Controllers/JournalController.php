@@ -315,7 +315,7 @@ class JournalController extends BaseController
         $pembimbing = null;
         if (! empty($profile['mentor_id'])) {
             $pembimbing = db_connect()->table('users u')
-                ->select('u.name AS nama, mp.nip')
+                ->select('u.name AS nama, mp.nip, mp.jabatan, mp.bidang')
                 ->join('mentor_profiles mp', 'mp.user_id = u.id', 'left')
                 ->where('u.id', $profile['mentor_id'])
                 ->get()->getRowArray();
@@ -330,7 +330,8 @@ class JournalController extends BaseController
 
         $dompdf = new Dompdf();
         $dompdf->loadHtml($html);
-        $dompdf->setPaper('A4', 'portrait');
+        // Kertas mengikuti template Diskominfo: 21,59 x 35,56 cm (Legal)
+        $dompdf->setPaper('legal', 'portrait');
         $dompdf->render();
 
         // "Halaman X dari Y" di kanan bawah setiap halaman
@@ -339,8 +340,8 @@ class JournalController extends BaseController
             $font  = $fontMetrics->getFont('Times-Roman');
             $size  = 9;
             $width = $fontMetrics->getTextWidth($text, $font, $size);
-            // tepi kanan = lebar kertas − margin kanan 2 cm (56.7 pt)
-            $canvas->text($canvas->get_width() - 56.7 - $width, $canvas->get_height() - 36, $text, $font, $size, [0.33, 0.33, 0.33]);
+            // tepi kanan = lebar kertas − margin kanan 1,27 cm (36 pt)
+            $canvas->text($canvas->get_width() - 36 - $width, $canvas->get_height() - 36, $text, $font, $size, [0.33, 0.33, 0.33]);
         });
 
         // contoh nama file: jurnal-magang-K3523015.pdf

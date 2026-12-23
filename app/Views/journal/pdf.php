@@ -1,11 +1,20 @@
 <?php
 /**
- * Cetak PDF Jurnal Magang — dirender oleh Dompdf (A4 portrait)
- * Variabel dari controller: $profile (array), $journals (array), $nama (string)
+ * Cetak PDF Jurnal Kegiatan Mahasiswa Magang — dirender oleh Dompdf (kertas Legal, portrait)
+ * Mengikuti template resmi Diskominfo Wonogiri: kop dinas, identitas, tabel
+ * No | Hari, Tanggal | Uraian Kegiatan | Ttd Mentor, lalu tanda tangan pembimbing.
+ *
+ * Variabel dari controller:
+ *   $profile    (array)  profil mahasiswa
+ *   $journals   (array)  jurnal mahasiswa, urut tanggal
+ *   $nama       (string) nama mahasiswa
+ *   $pembimbing (?array) nama, nip, jabatan, bidang mentor (null jika belum ditetapkan)
  */
-$profile  = $profile ?? [];
-$journals = $journals ?? [];
-$nama     = $nama ?? '-';
+
+$profile    = $profile ?? [];
+$journals   = $journals ?? [];
+$nama       = $nama ?? '-';
+$pembimbing = $pembimbing ?? null;
 
 $namaHari  = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 $namaBulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -14,171 +23,184 @@ $namaBulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
 // "2026-10-26" -> "26 Oktober 2026"
 $tglIndo = static function (string $tanggal) use ($namaBulan): string {
     $ts = strtotime($tanggal);
-    return $ts ? date('j', $ts) . ' ' . $namaBulan[(int) date('n', $ts)] . ' ' . date('Y', $ts) : $tanggal;
-};
 
-// "2026-10-26" -> "26 Okt 2026" (untuk kolom tabel yang sempit)
-$tglPendek = static function (string $tanggal) use ($namaBulan): string {
-    $ts = strtotime($tanggal);
-    if (! $ts) {
-        return $tanggal;
-    }
-    $bulan = (int) date('n', $ts) === 8 ? 'Agu' : mb_substr($namaBulan[(int) date('n', $ts)], 0, 3);
-    return date('j', $ts) . ' ' . $bulan . ' ' . date('Y', $ts);
+    return $ts ? date('j', $ts) . ' ' . $namaBulan[(int) date('n', $ts)] . ' ' . date('Y', $ts) : $tanggal;
 };
 
 // "2026-10-26" -> "Senin"
 $hariIndo = static function (string $tanggal) use ($namaHari): string {
     $ts = strtotime($tanggal);
+
     return $ts ? $namaHari[(int) date('w', $ts)] : '';
 };
+
+// "2026-10" -> "Oktober 2026"
+$bulanIndo = static function (string $ym) use ($namaBulan): string {
+    [$y, $m] = explode('-', $ym);
+
+    return $namaBulan[(int) $m] . ' ' . $y;
+};
+
+// Baris "Bulan": rentang bulan dari tanggal jurnal; jika belum ada jurnal pakai periode magang
+$daftarBulan = array_values(array_unique(array_map(
+    static fn ($j) => substr((string) $j['tanggal'], 0, 7),
+    $journals
+)));
+sort($daftarBulan);
+
+if ($daftarBulan === []) {
+    $bulan = $profile['periode_magang'] ?? '-';
+} elseif (count($daftarBulan) === 1) {
+    $bulan = $bulanIndo($daftarBulan[0]);
+} else {
+    $awal  = $bulanIndo($daftarBulan[0]);
+    $akhir = $bulanIndo(end($daftarBulan));
+    // "Oktober 2026 – Desember 2026" -> "Oktober – Desember 2026" jika tahunnya sama
+    if (substr($daftarBulan[0], 0, 4) === substr(end($daftarBulan), 0, 4)) {
+        $awal = explode(' ', $awal)[0];
+    }
+    $bulan = $awal . ' – ' . $akhir;
+}
+
+$identitas = [
+    'Nama Mahasiswa' => $nama,
+    'NIM'            => $profile['nim'] ?? '-',
+    'Kampus Asal'    => $profile['asal_universitas'] ?? '-',
+    'Bidang Magang'  => $profile['bidang_magang'] ?? '-',
+    'Bulan'          => $bulan,
+];
 
 $labelStatus = [
     'approved' => 'Disetujui',
     'rejected' => 'Ditolak',
-    'pending'  => 'Menunggu',
+    'pending'  => 'Menunggu validasi',
 ];
 
-$identitas = [
-    'Nama'             => $nama,
-    'NIM'              => $profile['nim'] ?? '-',
-    'Asal Universitas' => $profile['asal_universitas'] ?? '-',
-    'Bidang Magang'    => $profile['bidang_magang'] ?? '-',
-    'Periode Magang'   => $profile['periode_magang'] ?? '-',
-];
+// Jabatan penanda tangan, contoh: "Kepala Bidang SIKP" / "Staff Bidang SIKP"
+$jabatanTtd = 'Pembimbing Lapangan';
+if (! empty($pembimbing['jabatan'])) {
+    $jabatanTtd = trim($pembimbing['jabatan']);
+    $bidangTtd  = trim((string) ($pembimbing['bidang'] ?? ''));
 
-$jumlahJurnal = count($journals);
-$hariHadir    = count(array_unique(array_column($journals, 'tanggal')));
-$disetujui    = count(array_filter($journals, static fn ($j) => ($j['status'] ?? '') === 'approved'));
+    if ($bidangTtd !== '' && stripos($jabatanTtd, $bidangTtd) === false) {
+        $jabatanTtd .= preg_match('/bidang$/i', $jabatanTtd) ? ' ' . $bidangTtd : ' Bidang ' . $bidangTtd;
+    }
+}
+
+// Logo Pemkab Wonogiri disisipkan sebagai data URI agar Dompdf tidak perlu akses URL
+$logoPath = FCPATH . 'images/logo-pemkab-wonogiri.jpg';
+$logo     = is_file($logoPath) ? 'data:image/jpeg;base64,' . base64_encode((string) file_get_contents($logoPath)) : null;
 ?>
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
   <meta charset="UTF-8">
-  <title>Jurnal Magang — <?= esc($nama) ?></title>
+  <title>Jurnal Kegiatan Mahasiswa Magang — <?= esc($nama) ?></title>
   <style>
-    @page { margin: 2cm 2cm 2.4cm 2.5cm; }
+    /* Margin mengikuti template: atas 1,27 cm, kanan 1,27 cm, bawah 3,3 cm, kiri 1,52 cm */
+    @page { margin: 1.27cm 1.27cm 3.3cm 1.52cm; }
 
     body {
       font-family: "Times New Roman", Times, serif;
-      font-size: 11pt;
-      line-height: 1.4;
+      font-size: 12pt;
+      line-height: 1.15;
       color: #000;
     }
 
-    /* ── Kop ── */
-    .kop {
-      text-align: center;
-      padding-bottom: 8px;
-      margin-bottom: 18px;
-      border-bottom: 3px double #000;
+    /* ── Kop dinas ── */
+    table.kop {
+      width: 100%;
+      border-collapse: collapse;
+      border-bottom: 3px solid #000;
+      font-family: Arial, Helvetica, sans-serif;
     }
-    .kop .instansi { font-size: 11pt; letter-spacing: 0.5px; }
-    .kop h1 { font-size: 15pt; letter-spacing: 1px; margin: 4px 0 2px; }
-    .kop .sub { font-size: 10pt; }
+    table.kop td { vertical-align: middle; padding: 0 0 6px; }
+    table.kop .logo { width: 16%; text-align: center; }
+    table.kop .logo img { width: 2.05cm; }
+    table.kop .teks { text-align: center; font-size: 12pt; line-height: 1.2; }
+    table.kop .pemkab { font-size: 14pt; font-weight: bold; }
+    table.kop .dinas  { font-size: 18pt; font-weight: bold; }
+
+    h1 {
+      font-size: 14pt;
+      font-weight: bold;
+      text-align: center;
+      margin: 18px 0 14px;
+    }
 
     /* ── Identitas ── */
-    table.identitas { border-collapse: collapse; margin-bottom: 6px; }
-    table.identitas td { padding: 2px 0; vertical-align: top; }
-    table.identitas .label { width: 125px; }
-    table.identitas .titik { width: 14px; }
+    table.identitas { border-collapse: collapse; margin-bottom: 14px; }
+    table.identitas td { padding: 0 0 12px; vertical-align: top; }
+    table.identitas .label { width: 4.2cm; }
 
-    .ringkasan { font-size: 10pt; margin-top: 6px; }
-
-    h2 {
-      font-size: 11pt;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin: 18px 0 8px;
-    }
-
-    /* ── Tabel jurnal ── */
+    /* ── Tabel kegiatan ── */
     table.jurnal { width: 100%; border-collapse: collapse; }
     table.jurnal thead { display: table-header-group; }
     table.jurnal tr { page-break-inside: avoid; }
-
     table.jurnal th,
     table.jurnal td {
-      border: 1px solid #000;
-      padding: 5px 6px;
+      border: 0.75pt solid #000;
+      padding: 2px 5px;
       vertical-align: top;
     }
-
-    table.jurnal th {
-      background: #e5e5e5;
-      font-size: 10.5pt;
-      text-align: center;
-      vertical-align: middle;
-    }
-
-    .c-no      { width: 26px; text-align: center; }
-    .c-tanggal { width: 92px; }
-    .c-status  { width: 66px; text-align: center; }
-    .c-catatan { width: 120px; }
-
-    .hari { font-weight: bold; }
-    .kosong { text-align: center; font-style: italic; padding: 16px; }
+    table.jurnal th { font-weight: normal; text-align: center; }
+    table.jurnal td { height: 2.3cm; }
+    .c-no      { width: 9.4%; text-align: center; }
+    .c-tanggal { width: 15.5%; }
+    .c-uraian  { width: 53.5%; }
+    .c-ttd     { width: 21.6%; }
+    td.c-ttd   { vertical-align: bottom; text-align: center; }
+    .garis     { border-bottom: 0.75pt solid #000; margin: 0 2px 2px; height: 1.3cm; }
+    .status    { font-size: 9pt; font-style: italic; }
+    .kosong    { text-align: center; font-style: italic; }
 
     /* ── Tanda tangan ── */
     table.ttd { width: 100%; margin-top: 36px; page-break-inside: avoid; }
-    table.ttd td { width: 50%; text-align: center; vertical-align: top; }
-    .ttd .ruang { height: 64px; }
-    .ttd .nama { font-weight: bold; text-decoration: underline; }
-
-    /* ── Footer tiap halaman ── */
-    .footer {
-      position: fixed;
-      bottom: -1.5cm;
-      left: 0;
-      right: 0;
-      padding-top: 4px;
-      border-top: 1px solid #999;
-      font-size: 9pt;
-      color: #555;
-    }
-    /* "Halaman X dari Y" di kanan footer ditulis oleh controller (page_script Dompdf) */
+    table.ttd td { vertical-align: top; }
+    table.ttd .blok { width: 55%; text-align: center; }
+    .ruang { height: 2.2cm; }
   </style>
 </head>
 
 <body>
 
-  <div class="footer">
-    Jurnal Magang · <?= esc($nama) ?> (<?= esc($profile['nim'] ?? '-') ?>)
-  </div>
+  <!-- Kop surat -->
+  <table class="kop">
+    <tr>
+      <td class="logo">
+        <?php if ($logo): ?>
+          <img src="<?= $logo ?>" alt="Logo Kabupaten Wonogiri">
+        <?php endif; ?>
+      </td>
+      <td class="teks">
+        <span class="pemkab">PEMERINTAH KABUPATEN WONOGIRI</span><br>
+        <span class="dinas">DINAS KOMUNIKASI DAN INFORMATIKA</span><br>
+        Jalan Kabupaten No. 4-6 Wonogiri 57612<br>
+        Telepon (0273) 321002, 321079/ Faks. (0273) 322318<br>
+        Website: www.diskominfo.wonogirikab.go.id Email: diskominfo@wonogirikab.go.id
+      </td>
+    </tr>
+  </table>
 
-  <div class="kop">
-    <div class="instansi">DINAS KOMUNIKASI DAN INFORMATIKA KABUPATEN WONOGIRI</div>
-    <h1>JURNAL KEGIATAN MAGANG MAHASISWA</h1>
-    <div class="sub">Sistem Jurnal Magang</div>
-  </div>
+  <h1>JURNAL KEGIATAN MAHASISWA MAGANG</h1>
 
   <table class="identitas">
     <?php foreach ($identitas as $label => $nilai): ?>
       <tr>
         <td class="label"><?= $label ?></td>
-        <td class="titik">:</td>
-        <td><?= esc($nilai) ?></td>
+        <td>: <?= esc($nilai) ?></td>
       </tr>
     <?php endforeach; ?>
   </table>
-
-  <div class="ringkasan">
-    Jumlah jurnal: <b><?= $jumlahJurnal ?></b> &nbsp;·&nbsp;
-    Hari hadir: <b><?= $hariHadir ?> hari</b> &nbsp;·&nbsp;
-    Disetujui mentor: <b><?= $disetujui ?></b>
-  </div>
-
-  <h2>Rincian Kegiatan</h2>
 
   <table class="jurnal">
     <thead>
       <tr>
         <th class="c-no">No</th>
-        <th class="c-tanggal">Hari / Tanggal</th>
-        <th>Uraian Kegiatan</th>
-        <th class="c-status">Status</th>
-        <th class="c-catatan">Catatan Mentor</th>
+        <th class="c-tanggal">Hari, Tanggal</th>
+        <th class="c-uraian">Uraian Kegiatan</th>
+        <th class="c-ttd">Ttd Mentor</th>
       </tr>
     </thead>
     <tbody>
@@ -186,36 +208,42 @@ $disetujui    = count(array_filter($journals, static fn ($j) => ($j['status'] ??
         <?php foreach ($journals as $i => $j): ?>
           <tr>
             <td class="c-no"><?= $i + 1 ?></td>
-            <td>
-              <span class="hari"><?= $hariIndo($j['tanggal']) ?></span><br>
-              <?= $tglPendek($j['tanggal']) ?>
+            <td class="c-tanggal"><?= $hariIndo($j['tanggal']) ?>,<br><?= $tglIndo($j['tanggal']) ?></td>
+            <td class="c-uraian">
+              <?= nl2br(esc($j['deskripsi'] ?? '')) ?>
+              <?php if (! empty($j['mentor_note'])): ?>
+                <br><span class="status">Catatan mentor: <?= esc($j['mentor_note']) ?></span>
+              <?php endif; ?>
             </td>
-            <td><?= nl2br(esc($j['deskripsi'])) ?></td>
-            <td class="c-status"><?= $labelStatus[$j['status']] ?? esc($j['status']) ?></td>
-            <td><?= ! empty($j['mentor_note']) ? nl2br(esc($j['mentor_note'])) : '-' ?></td>
+            <td class="c-ttd">
+              <div class="garis"></div>
+              <span class="status"><?= $labelStatus[$j['status']] ?? esc($j['status']) ?></span>
+            </td>
           </tr>
         <?php endforeach; ?>
       <?php else: ?>
         <tr>
-          <td colspan="5" class="kosong">Belum ada jurnal kegiatan.</td>
+          <td colspan="4" class="kosong">Belum ada jurnal kegiatan.</td>
         </tr>
       <?php endif; ?>
     </tbody>
   </table>
 
+  <!-- Tanda tangan pembimbing (kanan, seperti template) -->
   <table class="ttd">
     <tr>
-      <td>
-        Mengetahui,<br>Pembimbing Lapangan
+      <td></td>
+      <td class="blok">
+        Wonogiri, <?= $tglIndo(date('Y-m-d')) ?><br>
+        <?= esc($jabatanTtd) ?>
         <div class="ruang"></div>
-        (.................................................)<br>
-        NIP. ........................................
-      </td>
-      <td>
-        Wonogiri, <?= $tglIndo(date('Y-m-d')) ?><br>Mahasiswa
-        <div class="ruang"></div>
-        <span class="nama"><?= esc($nama) ?></span><br>
-        NIM. <?= esc($profile['nim'] ?? '-') ?>
+        <?php if (! empty($pembimbing['nama'])): ?>
+          <?= esc($pembimbing['nama']) ?><br>
+          NIP. <?= ! empty($pembimbing['nip']) ? esc($pembimbing['nip']) : '........................................' ?>
+        <?php else: ?>
+          (.................................................)<br>
+          NIP. ........................................
+        <?php endif; ?>
       </td>
     </tr>
   </table>

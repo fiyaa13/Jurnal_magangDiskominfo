@@ -43,6 +43,10 @@ $routes->get('logout', 'Auth::logout');
 // =======================
 $routes->get('dashboard', 'DashboardController::index', ['filter' => 'auth']);
 
+// Ganti password: hanya untuk akun yang password-nya baru direset admin
+$routes->get('password', 'PasswordController::index', ['filter' => 'auth']);
+$routes->post('password', 'PasswordController::update', ['filter' => 'auth']);
+
 // =======================
 // FOTO BUKTI JURNAL
 // Di luar grup 'journal' karena grup itu khusus mahasiswa, sedangkan

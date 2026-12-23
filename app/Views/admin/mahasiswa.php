@@ -100,7 +100,7 @@ $batik = base_url('images/batik.jpg');
       <div role="alert" class="rounded-xl bg-amber-100 text-amber-900 p-4 text-sm">
         Password baru untuk <b><?= esc($baru['nama']) ?></b> (<?= esc($baru['email']) ?>):
         <code class="select-all rounded bg-white px-2 py-1 text-base font-bold"><?= esc($baru['password']) ?></code>
-        <p class="mt-1">Catat sekarang, karena hanya ditampilkan sekali.</p>
+        <p class="mt-1">Catat sekarang, karena hanya ditampilkan sekali. Saat login dengan password ini, pengguna akan diminta membuat password baru.</p>
       </div>
     <?php endif ?>
 

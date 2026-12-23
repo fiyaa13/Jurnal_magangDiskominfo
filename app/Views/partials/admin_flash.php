@@ -28,7 +28,7 @@ $pwBaru   = session()->getFlashdata('password_baru');
         <?= esc($pwBaru['password']) ?>
         <button type="button" class="btn-sm" data-copy="<?= esc($pwBaru['password'], 'attr') ?>">Salin</button>
       </span>
-      <small>Password ini hanya ditampilkan sekali. Sampaikan langsung ke yang bersangkutan.</small>
+      <small>Password ini hanya ditampilkan sekali. Sampaikan langsung ke yang bersangkutan; saat login ia akan diminta membuat password baru.</small>
     </div>
   </div>
 <?php endif; ?>

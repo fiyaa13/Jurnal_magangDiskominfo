@@ -203,7 +203,14 @@ class AdminController extends BaseController
         }
 
         $baru = $this->passwordAcak();
-        (new UserModel())->update($id, ['password' => password_hash($baru, PASSWORD_DEFAULT)]);
+        $ubah = ['password' => password_hash($baru, PASSWORD_DEFAULT)];
+
+        // Pengguna wajib membuat password baru saat login berikutnya
+        if (db_connect()->fieldExists('must_change_password', 'users')) {
+            $ubah['must_change_password'] = 1;
+        }
+
+        db_connect()->table('users')->where('id', (int) $id)->update($ubah);
 
         return redirect()->back()->with('password_baru', [
             'nama'     => $user['name'],

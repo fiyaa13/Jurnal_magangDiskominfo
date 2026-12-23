@@ -15,6 +15,7 @@ class UserModel extends Model
         'password',
         'role',
         'is_verified',
+        'must_change_password',
         'created_at',
         'updated_at',
     ];
